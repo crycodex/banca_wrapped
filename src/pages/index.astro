@@ -1,11 +1,544 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const marquee = ['100% en tu navegador', 'Sin registro', 'Banco Pichincha', 'Historias 9:16', 'Exporta a PNG', 'Chistoso pero honesto', 'Gratis'];
+
+const steps = [
+  {
+    n: '01',
+    title: 'Descarga tu PDF',
+    text: 'En la Banca Web o la app de Banco Pichincha, pide el reporte de movimientos de tu cuenta y descárgalo en PDF.',
+    color: 'var(--lime)',
+  },
+  {
+    n: '02',
+    title: 'Súbelo aquí',
+    text: 'Lo leemos dentro de tu navegador. No hay servidor, no hay base de datos, no hay nadie mirando.',
+    color: 'var(--pink)',
+  },
+  {
+    n: '03',
+    title: 'Ríete y comparte',
+    text: 'Pasa tus historias como en TikTok y descárgalas en PNG 1080×1920 para tus stories.',
+    color: 'var(--purple)',
+  },
+];
+
+const features = [
+  { emoji: '💸', title: 'Cuánto se fue', text: 'Total gastado, lo que entró y si saliste en rojo (spoiler: probablemente).', bg: 'var(--lime)' },
+  { emoji: '🫵', title: 'Tu persona favorita', text: 'A quién le transferiste más veces. Ya mismo le pides factura.', bg: 'var(--orange)' },
+  { emoji: '⏰', title: 'Tu hora peligrosa', text: 'La hora y el día en que tu dedo aprieta “Transferir” sin pensar.', bg: 'var(--purple)' },
+  { emoji: '🐜', title: 'Gastos hormiga', text: 'Esos “es poquito” de menos de $5 que sumaron un montón.', bg: 'var(--yellow)' },
+  { emoji: '🧾', title: 'El impuesto a existir', text: 'ISD, IVA, comisiones y suscripciones que se llevaron su parte.', bg: 'var(--pink)' },
+  { emoji: '🥷', title: 'Tu personalidad', text: '¿Banco Humano, Realeza del Súper o Ahorrador Ninja?', bg: 'var(--mint)' },
+];
 ---
 
 <Layout>
-	<Welcome />
+  <Nav />
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow js-hero-up">🇪🇨 Tu año en plata, versión chistosa</p>
+          <h1 class="hero-title">
+            <span class="line"><span class="js-word">Tu</span> <span class="js-word">plata</span></span>
+            <span class="line"><span class="js-word">tuvo</span> <span class="js-word">un</span> <span class="js-word">año</span></span>
+            <span class="line"><span class="js-word hl-word">intenso.</span></span>
+          </h1>
+          <p class="lead js-hero-up">
+            Sube el PDF de movimientos de tu cuenta y mira a dónde se fue cada dólar, en historias estilo TikTok listas para
+            compartir. Ríete para no llorar. 😅
+          </p>
+          <div class="cta-row js-hero-up">
+            <a href="/iniciar" class="btn btn-lg">Iniciar mi wrapped →</a>
+            <a href="#como-funciona" class="btn btn-ghost">¿Cómo funciona?</a>
+          </div>
+          <p class="trust js-hero-up">🔒 Tu PDF nunca sale de tu navegador · No guardamos nada</p>
+        </div>
+
+        <div class="hero-phone">
+          <div class="sticker s1" aria-hidden="true">💸</div>
+          <div class="sticker s2" aria-hidden="true">🐜</div>
+          <div class="sticker s3" aria-hidden="true">🍗</div>
+          <div class="sticker s4" aria-hidden="true">$</div>
+          <div class="phone js-phone">
+            <div class="phone-notch"></div>
+            <div class="frame phone-frame" id="demo-frame" aria-label="Vista previa con datos de ejemplo">
+              <div class="bars" id="demo-bars"></div>
+              <div class="stage" id="demo-stage"></div>
+            </div>
+          </div>
+          <p class="demo-note">Datos de ejemplo 👆</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track js-marquee">
+        {
+          [...marquee, ...marquee, ...marquee].map((m) => (
+            <span>
+              {m} <b>✦</b>
+            </span>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- HOW -->
+    <section class="section" id="como-funciona">
+      <div class="container">
+        <p class="eyebrow js-reveal">Cómo funciona</p>
+        <h2 class="section-title js-reveal">Tres pasos. Cero drama.<br /><span class="muted">(El drama lo pone tu estado de cuenta.)</span></h2>
+        <div class="steps">
+          {
+            steps.map((s) => (
+              <article class="step js-card" style={`--c:${s.color}`}>
+                <span class="step-n">{s.n}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section">
+      <div class="container">
+        <p class="eyebrow js-reveal">Lo que vas a descubrir</p>
+        <h2 class="section-title js-reveal">Un resumen que informa…<br />y te humilla un poquito.</h2>
+        <div class="features">
+          {
+            features.map((f) => (
+              <article class="feature js-card" style={`--bg:${f.bg}`}>
+                <span class="feature-emoji">{f.emoji}</span>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section class="section">
+      <div class="container">
+        <div class="privacy js-reveal">
+          <div class="lock" aria-hidden="true">🔒</div>
+          <div>
+            <h2>Tus datos son tuyos. Punto.</h2>
+            <ul>
+              <li><b>Todo corre en tu navegador.</b> El PDF se lee en tu dispositivo con JavaScript.</li>
+              <li><b>Sin servidor, sin base de datos.</b> No subimos ni guardamos tu archivo.</li>
+              <li><b>Sin cookies de rastreo ni analítica.</b> Recargas y todo desaparece.</li>
+              <li><b>¿No nos crees?</b> Abre la pestaña “Red” de tu navegador mientras lo usas. 😉</li>
+            </ul>
+            <p class="privacy-links"><a href="/privacidad">Política de privacidad</a> · <a href="/terminos">Términos</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="section final">
+      <div class="container final-inner">
+        <h2 class="final-title js-reveal">¿List@ para la verdad?</h2>
+        <p class="lead js-reveal">Por ahora funciona con el reporte de movimientos de <b>Banco Pichincha</b>. Más bancos pronto.</p>
+        <a href="/iniciar" class="btn btn-lg js-reveal">Iniciar mi wrapped →</a>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
 </Layout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { StoryPlayer } from '../lib/player';
+  import { buildStories } from '../lib/stories';
+  import { DEMO_STATS } from '../lib/demo';
+
+  gsap.registerPlugin(ScrollTrigger);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Demo phone
+  const player = new StoryPlayer(
+    document.getElementById('demo-stage')!,
+    document.getElementById('demo-bars')!,
+    buildStories(DEMO_STATS),
+    {
+      duration: 4.5,
+      loop: true,
+      interactive: false,
+      onChange: (_, s) => ((document.getElementById('demo-bars') as HTMLElement).style.color = s.theme.fg),
+    },
+  );
+  player.go(0);
+
+  if (!reduce) {
+    // Hero entrance
+    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+    tl.from('.js-word', { yPercent: 120, rotation: 8, duration: 1, stagger: 0.08 })
+      .from('.js-hero-up', { y: 30, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, '-=0.6')
+      .from('.js-phone', { y: 120, rotation: 8, autoAlpha: 0, duration: 1.2, ease: 'expo.out' }, 0.2)
+      .from('.sticker', { scale: 0, rotation: -40, duration: 0.8, stagger: 0.1, ease: 'back.out(2.5)' }, 0.8);
+
+    gsap.utils.toArray<HTMLElement>('.sticker').forEach((s, i) => {
+      gsap.to(s, { y: i % 2 ? 16 : -16, rotation: i % 2 ? 10 : -10, duration: 2.4 + i * 0.4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    });
+
+    // Phone tilt on mouse
+    const phone = document.querySelector<HTMLElement>('.js-phone')!;
+    window.addEventListener('pointermove', (e) => {
+      const x = e.clientX / innerWidth - 0.5;
+      const y = e.clientY / innerHeight - 0.5;
+      gsap.to(phone, { rotationY: x * 14, rotationX: -y * 10, duration: 0.8, ease: 'power2.out' });
+    });
+
+    // Marquee
+    const track = document.querySelector<HTMLElement>('.js-marquee')!;
+    const loop = gsap.to(track, { xPercent: -33.333, duration: 22, ease: 'none', repeat: -1 });
+    ScrollTrigger.create({
+      onUpdate: (self) => gsap.to(loop, { timeScale: self.direction * (1 + Math.min(Math.abs(self.getVelocity()) / 400, 4)), duration: 0.3, overwrite: true }),
+    });
+
+    // Reveals
+    gsap.utils.toArray<HTMLElement>('.js-reveal').forEach((el) => {
+      gsap.from(el, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
+    });
+    ScrollTrigger.batch('.js-card', {
+      start: 'top 88%',
+      onEnter: (els) =>
+        gsap.from(els, { y: 80, rotation: (i) => (i % 2 ? 4 : -4), autoAlpha: 0, duration: 0.9, stagger: 0.1, ease: 'back.out(1.4)' }),
+      once: true,
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: 7rem 0 3rem;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(60rem 30rem at 85% 20%, rgba(123, 92, 255, 0.28), transparent 60%),
+      radial-gradient(40rem 25rem at 10% 90%, rgba(198, 244, 50, 0.14), transparent 60%);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .eyebrow {
+    font-family: var(--display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin: 0 0 1rem;
+  }
+  .hero-title {
+    font-size: clamp(3rem, 8.2vw, 7rem);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+  }
+  .hero-title .line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+  .js-word {
+    display: inline-block;
+  }
+  .hl-word {
+    color: var(--ink);
+    background: var(--lime);
+    padding: 0 0.15em;
+    border-radius: 0.12em;
+    transform-origin: left;
+  }
+  .lead {
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    color: #d4d4d8;
+    max-width: 52ch;
+    margin: 1.6rem 0 2rem;
+  }
+  .cta-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .btn-lg {
+    padding: 1.15rem 1.9rem;
+    font-size: 1.05rem;
+  }
+  .trust {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 1.4rem;
+  }
+
+  .hero-phone {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    perspective: 1200px;
+  }
+  .phone {
+    position: relative;
+    width: min(330px, 78vw);
+    padding: 12px;
+    border-radius: 46px;
+    background: linear-gradient(145deg, #2a2a35, #0b0b10);
+    box-shadow:
+      0 0 0 2px #333,
+      0 40px 80px -20px rgba(123, 92, 255, 0.55),
+      0 30px 60px -30px rgba(0, 0, 0, 0.9);
+    transform-style: preserve-3d;
+  }
+  .phone-notch {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    translate: -50% 0;
+    width: 28%;
+    height: 20px;
+    border-radius: 20px;
+    background: #000;
+    z-index: 10;
+  }
+  .phone-frame {
+    width: 100%;
+    border-radius: 36px;
+  }
+  .phone-frame :global(.bars) {
+    top: 6.2%;
+    left: 7%;
+    right: 7%;
+  }
+  .phone-frame :global(.s-brand) {
+    top: 15cqw;
+  }
+  .phone-frame :global(.story) {
+    padding-top: 22cqw;
+  }
+  .demo-note {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 1rem;
+  }
+  .sticker {
+    position: absolute;
+    z-index: 3;
+    font-size: 3.2rem;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+    pointer-events: none;
+  }
+  .s1 {
+    top: 6%;
+    left: 2%;
+  }
+  .s2 {
+    bottom: 22%;
+    left: -2%;
+    font-size: 2.6rem;
+  }
+  .s3 {
+    top: 20%;
+    right: 0;
+  }
+  .s4 {
+    bottom: 10%;
+    right: 4%;
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--lime);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 2.2rem;
+  }
+
+  .marquee {
+    overflow: hidden;
+    background: var(--lime);
+    color: var(--ink);
+    padding: 1.1rem 0;
+    transform: rotate(-2deg);
+    margin: 2rem -1rem;
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 2rem;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(1.1rem, 2.4vw, 1.7rem);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .marquee-track b {
+    color: var(--purple);
+    margin-left: 2rem;
+  }
+
+  .section {
+    padding: 6rem 0 2rem;
+  }
+  .section-title {
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    letter-spacing: -0.04em;
+    margin-bottom: 3rem;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 0.55em;
+    letter-spacing: -0.01em;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  .step {
+    position: relative;
+    padding: 2rem;
+    border-radius: 28px;
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+  .step::after {
+    content: '';
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: var(--c);
+    top: -70px;
+    right: -60px;
+    opacity: 0.9;
+  }
+  .step-n {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 3.2rem;
+    color: var(--c);
+    line-height: 1;
+  }
+  .step h3 {
+    font-size: 1.4rem;
+    margin: 1.4rem 0 0.6rem;
+  }
+  .step p {
+    color: #c4c4cc;
+    margin: 0;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  .feature {
+    padding: 2rem;
+    border-radius: 28px;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease;
+  }
+  .feature:hover {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+  .feature-emoji {
+    font-size: 3rem;
+  }
+  .feature h3 {
+    font-size: 1.35rem;
+    margin: auto 0 0.5rem;
+  }
+  .feature p {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .privacy {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2.5rem;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    border-radius: 36px;
+    background: linear-gradient(135deg, #1b1b26, #12121a);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .lock {
+    font-size: 5rem;
+  }
+  .privacy h2 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-bottom: 1.2rem;
+  }
+  .privacy ul {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.6rem;
+    color: #d4d4d8;
+    font-size: 1.05rem;
+  }
+  .privacy b {
+    color: #fff;
+  }
+  .privacy-links a {
+    color: var(--lime);
+    font-weight: 600;
+  }
+
+  .final-inner {
+    text-align: center;
+    display: grid;
+    justify-items: center;
+  }
+  .final-title {
+    font-size: clamp(2.6rem, 8vw, 6rem);
+    letter-spacing: -0.05em;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-phone {
+      margin-top: 1rem;
+    }
+    .steps,
+    .features {
+      grid-template-columns: 1fr;
+    }
+    .privacy {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

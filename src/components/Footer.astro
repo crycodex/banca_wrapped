@@ -1,0 +1,62 @@
+---
+import Logo from './Logo.astro';
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <Logo />
+      <p class="note">
+        Proyecto independiente. No está afiliado ni respaldado por Banco Pichincha ni por ningún banco. No es asesoría financiera.
+      </p>
+    </div>
+    <nav aria-label="Legal">
+      <a href="/iniciar">Iniciar</a>
+      <a href="/privacidad">Privacidad</a>
+      <a href="/terminos">Términos</a>
+    </nav>
+  </div>
+  <p class="container credit">created by <strong>cry.code</strong> · {new Date().getFullYear()}</p>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 3rem 0 2rem;
+    margin-top: 4rem;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .note {
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  nav {
+    display: flex;
+    gap: 1.4rem;
+    align-items: flex-start;
+  }
+  nav a {
+    text-decoration: none;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+  nav a:hover {
+    opacity: 1;
+    color: var(--lime);
+  }
+  .credit {
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .credit strong {
+    color: var(--lime);
+    font-family: var(--display);
+  }
+</style>

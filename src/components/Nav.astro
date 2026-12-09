@@ -1,0 +1,56 @@
+---
+import Logo from './Logo.astro';
+---
+
+<header class="nav">
+  <div class="container nav-inner">
+    <Logo />
+    <nav aria-label="Principal">
+      <a href="/#como-funciona" class="nav-link">Cómo funciona</a>
+      <a href="/privacidad" class="nav-link">Privacidad</a>
+      <a href="/iniciar" class="btn btn-sm">Iniciar</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    padding: 1rem 0;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--ink) 70%, transparent);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+  }
+  .nav-link {
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    opacity: 0.8;
+  }
+  .nav-link:hover {
+    opacity: 1;
+  }
+  .btn-sm {
+    padding: 0.6rem 1.1rem;
+    font-size: 0.85rem;
+  }
+  @media (max-width: 640px) {
+    .nav-link {
+      display: none;
+    }
+  }
+</style>

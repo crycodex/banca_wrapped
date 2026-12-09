@@ -1,0 +1,652 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Logo from '../components/Logo.astro';
+---
+
+<Layout title="Iniciar · Wrapped mi Bolsillo">
+  <main class="app" data-state="upload">
+    <!-- UPLOAD -->
+    <section class="panel upload" aria-labelledby="up-title">
+      <header class="topbar">
+        <Logo />
+        <a href="/" class="back">← Volver</a>
+      </header>
+
+      <div class="upload-body">
+        <p class="eyebrow">Paso 1 de 1 (sí, solo uno)</p>
+        <h1 id="up-title">Sube tu estado de cuenta</h1>
+        <p class="sub">PDF de <b>movimientos de cuenta</b> de Banco Pichincha 🇪🇨</p>
+
+        <label class="drop" id="drop" tabindex="0">
+          <input type="file" id="file" accept="application/pdf,.pdf" class="sr-only" />
+          <span class="drop-icon" aria-hidden="true">📄</span>
+          <span class="drop-title">Arrastra tu PDF aquí</span>
+          <span class="drop-hint">o toca para elegirlo</span>
+        </label>
+
+        <form class="password" id="pw-form" hidden>
+          <label for="pw">🔐 Tu PDF tiene contraseña. Escríbela (no sale de tu navegador):</label>
+          <div class="pw-row">
+            <input id="pw" type="password" autocomplete="off" required />
+            <button class="btn" type="submit">Abrir</button>
+          </div>
+          <p class="pw-error" id="pw-error" hidden>Contraseña incorrecta, intenta otra vez.</p>
+        </form>
+
+        <p class="error" id="error" role="alert" hidden></p>
+
+        <ul class="facts">
+          <li>🔒 Se procesa 100% en tu navegador</li>
+          <li>🗑️ No guardamos nada</li>
+          <li>📲 Historias 9:16 en PNG</li>
+        </ul>
+        <p class="legal">Al subirlo aceptas los <a href="/terminos">términos</a> y la <a href="/privacidad">política de privacidad</a>.</p>
+      </div>
+    </section>
+
+    <!-- LOADING -->
+    <section class="panel loading" aria-live="polite">
+      <div class="loader">
+        <div class="coin" aria-hidden="true">$</div>
+        <p class="loading-msg" id="loading-msg">Abriendo tu PDF…</p>
+        <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+      </div>
+    </section>
+
+    <!-- WRAPPED -->
+    <section class="panel wrapped" aria-label="Tu wrapped">
+      <div class="viewer">
+        <div class="frame story-frame" id="frame" tabindex="0" aria-roledescription="historias" aria-label="Tus historias. Toca a la derecha para avanzar, a la izquierda para volver.">
+          <div class="bars" id="bars"></div>
+          <div class="stage" id="stage"></div>
+          <button class="nav-btn nav-prev" id="prev" aria-label="Historia anterior">‹</button>
+          <button class="nav-btn nav-next" id="next" aria-label="Siguiente historia">›</button>
+        </div>
+
+        <div class="controls">
+          <button class="ctl" id="pause" aria-label="Pausar">⏸</button>
+          <button class="ctl ctl-main" id="dl-one">⬇ Descargar PNG</button>
+          <button class="ctl" id="dl-all">⬇ Todas</button>
+          <button class="ctl" id="restart" aria-label="Subir otro PDF">↺</button>
+        </div>
+        <p class="hint">Toca los lados o usa ← → · Mantén presionado para pausar</p>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+  </main>
+</Layout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { readPdf, PdfPasswordError } from '../lib/pdf';
+  import { parseStatement, UnsupportedBankError } from '../lib/parsers';
+  import { categorize } from '../lib/categorize';
+  import { computeStats } from '../lib/stats';
+  import { buildStories } from '../lib/stories';
+  import { StoryPlayer } from '../lib/player';
+  import { download, storyFilename, storyToPng } from '../lib/export';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const app = document.querySelector<HTMLElement>('.app')!;
+  const fileInput = $<HTMLInputElement>('file');
+  const drop = $('drop');
+  const errorEl = $('error');
+  const pwForm = $<HTMLFormElement>('pw-form');
+  const pwInput = $<HTMLInputElement>('pw');
+  const pwError = $('pw-error');
+  const toast = $('toast');
+
+  let buffer: ArrayBuffer | null = null;
+  let player: StoryPlayer | null = null;
+
+  const LOADING_MSGS = [
+    'Contando tus cafés… ☕',
+    'Buscando a dónde se fue tu plata… 🔎',
+    'Sumando los "es poquito"… 🐜',
+    'Preguntándole al SRI cuánto le diste… 🧾',
+    'Calculando tu nivel de generosidad… 🫶',
+    'Preparando el drama… 🎬',
+  ];
+
+  function setState(state: 'upload' | 'loading' | 'wrapped') {
+    const prev = app.dataset.state;
+    app.dataset.state = state;
+    const panel = app.querySelector<HTMLElement>(`.${state}`)!;
+    if (prev !== state) gsap.fromTo(panel, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+  }
+
+  function showError(msg: string) {
+    errorEl.textContent = msg;
+    errorEl.hidden = false;
+    gsap.fromTo(errorEl, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
+  }
+
+  function showToast(msg: string, ms = 2200) {
+    toast.textContent = msg;
+    toast.hidden = false;
+    gsap.killTweensOf(toast);
+    gsap.fromTo(toast, { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3 });
+    gsap.to(toast, { autoAlpha: 0, delay: ms / 1000, duration: 0.3, onComplete: () => void (toast.hidden = true) });
+  }
+
+  async function runLoading(): Promise<void> {
+    setState('loading');
+    const msg = $('loading-msg');
+    const fill = $('loading-fill');
+    const tl = gsap.timeline();
+    LOADING_MSGS.slice(0, 4).forEach((m, i) => {
+      tl.call(() => void (msg.textContent = m), [], i * 0.55);
+      tl.fromTo(msg, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.25 }, i * 0.55);
+    });
+    tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: 2.2, ease: 'power1.inOut' }, 0);
+    await tl.then();
+  }
+
+  async function processFile(password?: string) {
+    if (!buffer) return;
+    errorEl.hidden = true;
+    pwError.hidden = true;
+    try {
+      const pages = await readPdf(buffer, password);
+      const loading = runLoading();
+      const parsed = parseStatement(pages);
+      const txs = categorize(parsed.transactions, parsed.holder);
+      const stats = computeStats(txs, parsed.holder, parsed.bank);
+      await loading;
+      startWrapped(buildStories(stats));
+      if (parsed.warnings > 0) showToast(`Ojo: ${parsed.warnings} movimientos no cuadraron con el saldo. Los números pueden variar un poco.`, 4000);
+    } catch (err) {
+      if (err instanceof PdfPasswordError) {
+        setState('upload');
+        pwForm.hidden = false;
+        pwError.hidden = !err.incorrect;
+        pwInput.value = '';
+        pwInput.focus();
+        return;
+      }
+      setState('upload');
+      buffer = null;
+      if (err instanceof UnsupportedBankError) showError(`😬 ${err.message} Por ahora solo soportamos el reporte de movimientos de cuenta de Banco Pichincha.`);
+      else {
+        console.error(err);
+        showError('😵 No pudimos leer ese PDF. ¿Seguro que es el reporte de movimientos y no está dañado?');
+      }
+    }
+  }
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return;
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      showError('Eso no es un PDF. Tu bolsillo merece un PDF. 📄');
+      return;
+    }
+    pwForm.hidden = true;
+    buffer = await file.arrayBuffer();
+    await processFile();
+  }
+
+  function startWrapped(stories: ReturnType<typeof buildStories>) {
+    player?.destroy();
+    setState('wrapped');
+    const bars = $('bars');
+    player = new StoryPlayer($('stage'), bars, stories, {
+      duration: 7,
+      onChange: (_, s) => {
+        bars.style.color = s.theme.fg;
+        app.style.setProperty('--story-bg', s.theme.bg);
+      },
+      onEnd: () => {
+        player?.pause();
+        updatePause();
+        showToast('¡Eso fue todo! Descarga tus historias y compártelas 🎉', 3000);
+      },
+    });
+    player.go(0);
+    $('frame').focus({ preventScroll: true });
+    updatePause();
+  }
+
+  function updatePause() {
+    const b = $('pause');
+    const paused = player?.paused ?? false;
+    b.textContent = paused ? '▶' : '⏸';
+    b.setAttribute('aria-label', paused ? 'Reanudar' : 'Pausar');
+  }
+
+  async function exportCurrent() {
+    if (!player) return;
+    const wasPaused = player.paused;
+    player.pause();
+    player.settle();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const url = await storyToPng(player.current());
+    download(url, storyFilename(player.index, player.stories[player.index].id));
+    if (!wasPaused) player.resume();
+    updatePause();
+  }
+
+  // Upload events
+  fileInput.addEventListener('change', () => handleFile(fileInput.files?.[0]));
+  drop.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  ['dragenter', 'dragover'].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.add('is-over');
+    }),
+  );
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('is-over')));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    handleFile(e.dataTransfer?.files?.[0]);
+  });
+  // Avoid the browser opening the PDF if dropped outside the zone.
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => e.preventDefault());
+
+  pwForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    processFile(pwInput.value);
+  });
+
+  // Viewer controls
+  $('prev').addEventListener('click', () => player?.prev());
+  $('next').addEventListener('click', () => player?.next());
+  $('pause').addEventListener('click', () => {
+    player?.toggle();
+    updatePause();
+  });
+  $('dl-one').addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    try {
+      await exportCurrent();
+      showToast('PNG descargado 📲');
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudo generar la imagen 😢');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $('dl-all').addEventListener('click', async (e) => {
+    if (!player) return;
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    const start = player.index;
+    player.pause();
+    try {
+      for (let i = 0; i < player.stories.length; i++) {
+        showToast(`Generando ${i + 1}/${player.stories.length}…`, 60000);
+        player.go(i, { instant: true });
+        player.pause();
+        player.settle();
+        await new Promise((r) => setTimeout(r, 120));
+        const url = await storyToPng(player.current());
+        download(url, storyFilename(i, player.stories[i].id));
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      showToast('¡Listo! Todas tus historias descargadas 🎉');
+    } catch (err) {
+      console.error(err);
+      showToast('Algo falló al generar las imágenes 😢');
+    } finally {
+      player.go(start, { instant: true });
+      player.pause();
+      player.settle();
+      updatePause();
+      btn.disabled = false;
+    }
+  });
+  $('restart').addEventListener('click', () => {
+    player?.destroy();
+    player = null;
+    buffer = null;
+    fileInput.value = '';
+    pwForm.hidden = true;
+    setState('upload');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && player && !player.paused) {
+      player.pause();
+      updatePause();
+    }
+  });
+</script>
+
+<style>
+  .app {
+    min-height: 100svh;
+    --story-bg: var(--ink);
+    background:
+      radial-gradient(50rem 30rem at 50% 0%, color-mix(in srgb, var(--story-bg) 35%, transparent), transparent 70%),
+      var(--ink);
+    transition: background 0.6s;
+  }
+  .panel {
+    display: none;
+    min-height: 100svh;
+  }
+  .app[data-state='upload'] .upload,
+  .app[data-state='loading'] .loading,
+  .app[data-state='wrapped'] .wrapped {
+    display: flex;
+  }
+
+  /* upload */
+  .upload {
+    flex-direction: column;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem clamp(1.2rem, 4vw, 2.5rem);
+  }
+  .back {
+    text-decoration: none;
+    font-weight: 600;
+    opacity: 0.75;
+  }
+  .upload-body {
+    flex: 1;
+    width: min(620px, 100% - 2.5rem);
+    margin: 0 auto;
+    padding: 2rem 0 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .eyebrow {
+    font-family: var(--display);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin: 0 0 0.8rem;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 7vw, 3.6rem);
+    letter-spacing: -0.04em;
+  }
+  .sub {
+    color: #d4d4d8;
+    font-size: 1.1rem;
+    margin: 0.8rem 0 2rem;
+  }
+  .drop {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 3.2rem 1.5rem;
+    border-radius: 28px;
+    border: 3px dashed rgba(255, 255, 255, 0.2);
+    background: var(--ink-2);
+    cursor: pointer;
+    text-align: center;
+    transition:
+      border-color 0.2s,
+      background 0.2s,
+      transform 0.2s;
+  }
+  .drop:hover,
+  .drop:focus-visible,
+  .drop.is-over {
+    border-color: var(--lime);
+    background: color-mix(in srgb, var(--lime) 8%, var(--ink-2));
+    transform: scale(1.01);
+    outline: none;
+  }
+  .drop-icon {
+    font-size: 3.4rem;
+    transition: transform 0.3s;
+  }
+  .drop.is-over .drop-icon {
+    transform: translateY(-8px) rotate(-8deg) scale(1.15);
+  }
+  .drop-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+  .drop-hint {
+    color: var(--muted);
+  }
+  .password {
+    margin-top: 1.4rem;
+    padding: 1.2rem;
+    border-radius: 18px;
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .password label {
+    font-weight: 600;
+  }
+  .pw-row {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+  .pw-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.9rem 1rem;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+  }
+  .pw-row input:focus {
+    outline: none;
+    border-color: var(--lime);
+  }
+  .pw-error,
+  .error {
+    color: #ff8a8a;
+    font-weight: 600;
+    margin: 1rem 0 0;
+  }
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .facts li {
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.9rem;
+  }
+  .legal {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 1.4rem;
+  }
+
+  /* loading */
+  .loading {
+    align-items: center;
+    justify-content: center;
+  }
+  .loader {
+    display: grid;
+    justify-items: center;
+    gap: 1.4rem;
+    text-align: center;
+    padding: 2rem;
+  }
+  .coin {
+    width: 7rem;
+    height: 7rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--lime);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 3.6rem;
+    animation: flip 1.2s ease-in-out infinite;
+    box-shadow: 0 20px 60px -15px rgba(198, 244, 50, 0.6);
+  }
+  @keyframes flip {
+    50% {
+      transform: rotateY(180deg) translateY(-12px);
+    }
+  }
+  .loading-msg {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(1.2rem, 4vw, 1.6rem);
+    min-height: 2.2em;
+    margin: 0;
+  }
+  .loading-bar {
+    width: min(320px, 70vw);
+    height: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .loading-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--lime), var(--pink));
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  /* wrapped viewer */
+  .wrapped {
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 0;
+  }
+  .viewer {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+  }
+  .story-frame {
+    height: min(calc(100svh - 7.5rem), 860px, calc((100vw - 1rem) * 16 / 9));
+    border-radius: 22px;
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+    outline: none;
+  }
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 6;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .story-frame:hover .nav-btn,
+  .nav-btn:focus-visible {
+    opacity: 1;
+  }
+  .nav-prev {
+    left: 0.6rem;
+  }
+  .nav-next {
+    right: 0.6rem;
+  }
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ctl {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.75rem 1.1rem;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-weight: 700;
+    min-width: 2.9rem;
+    transition:
+      background 0.2s,
+      transform 0.2s;
+  }
+  .ctl:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
+  }
+  .ctl:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .ctl-main {
+    background: var(--lime);
+    color: var(--ink);
+    font-family: var(--display);
+  }
+  .ctl-main:hover {
+    background: var(--lime);
+  }
+  .hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    translate: -50% 0;
+    z-index: 100;
+    max-width: min(90vw, 420px);
+    padding: 0.85rem 1.2rem;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  @media (max-width: 560px) {
+    .wrapped {
+      padding: 0;
+    }
+    .story-frame {
+      border-radius: 0;
+      height: min(calc(100svh - 5rem), calc(100vw * 16 / 9));
+    }
+    .hint {
+      display: none;
+    }
+    .controls {
+      gap: 0.4rem;
+      flex-wrap: nowrap;
+    }
+    .ctl {
+      padding: 0.65rem 0.85rem;
+      font-size: 0.85rem;
+      min-width: 2.6rem;
+    }
+    .nav-btn {
+      display: none;
+    }
+  }
+</style>

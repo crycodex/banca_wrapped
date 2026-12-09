@@ -1,0 +1,56 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+---
+
+<LegalPage title="Política de privacidad" updated="8 de diciembre de 2026" emoji="🔒">
+  <div class="tldr">
+    <p>
+      <strong>En corto:</strong> tu PDF nunca sale de tu dispositivo. Todo se procesa dentro de tu navegador. No tenemos servidor
+      que reciba tus datos, no guardamos nada, no usamos cookies de rastreo ni analítica.
+    </p>
+  </div>
+
+  <h2>1. Qué datos procesamos</h2>
+  <p>
+    Cuando subes el estado de cuenta en PDF, la web lee el texto del documento (fechas, conceptos, montos y saldos) para
+    calcular tu resumen. Ese PDF puede contener tu nombre, número de cédula, número de cuenta y nombres de las personas a
+    las que transfieres.
+  </p>
+
+  <h2>2. Dónde se procesan</h2>
+  <p>
+    <strong>Solo en tu navegador.</strong> La lectura del PDF y todos los cálculos se ejecutan con JavaScript en tu propio
+    dispositivo. El archivo no se sube a ningún servidor, no se envía a terceros y no se usa inteligencia artificial
+    externa para analizarlo. Puedes comprobarlo abriendo las herramientas de desarrollador (pestaña “Red”) mientras subes
+    el archivo: no verás ninguna petición con tus datos.
+  </p>
+
+  <h2>3. Qué guardamos</h2>
+  <p>
+    <strong>Nada.</strong> No usamos base de datos, cuentas de usuario, <em>localStorage</em> ni cookies para tus datos
+    financieros. Cuando cierras o recargas la página, el resumen desaparece de la memoria.
+  </p>
+
+  <h2>4. Imágenes que exportas</h2>
+  <p>
+    Las imágenes PNG se generan en tu navegador y se descargan directo a tu dispositivo. Lo que hagas con ellas (subirlas
+    a historias, por ejemplo) es tu decisión. Revisa que no muestren datos que no quieras compartir, como nombres de
+    otras personas.
+  </p>
+
+  <h2>5. Analítica y terceros</h2>
+  <p>
+    No usamos Google Analytics, píxeles de redes sociales ni herramientas de rastreo. Las fuentes tipográficas se sirven
+    desde este mismo sitio. El proveedor de hosting puede registrar datos técnicos básicos de cualquier visita web (como
+    la IP) por motivos de seguridad, pero nunca recibe el contenido de tu PDF.
+  </p>
+
+  <h2>6. Menores de edad</h2>
+  <p>El servicio está pensado para mayores de 18 años titulares de su propia cuenta bancaria.</p>
+
+  <h2>7. Cambios</h2>
+  <p>Si cambiamos esta política, actualizaremos la fecha de arriba.</p>
+
+  <h2>8. Contacto</h2>
+  <p>Proyecto creado por <strong>cry.code</strong>. Puedes escribir por sus redes para cualquier duda.</p>
+</LegalPage>

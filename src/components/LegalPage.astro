@@ -1,0 +1,63 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+
+interface Props {
+  title: string;
+  updated: string;
+  emoji: string;
+}
+const { title, updated, emoji } = Astro.props;
+---
+
+<Layout title={`${title} · Wrapped mi Bolsillo`}>
+  <Nav />
+  <main class="container legal">
+    <p class="emoji" aria-hidden="true">{emoji}</p>
+    <h1>{title}</h1>
+    <p class="updated">Última actualización: {updated}</p>
+    <article>
+      <slot />
+    </article>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .legal {
+    max-width: 760px;
+    padding-top: 8rem;
+  }
+  .emoji {
+    font-size: 3.5rem;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+  }
+  .updated {
+    color: var(--muted);
+  }
+  article :global(h2) {
+    font-size: 1.35rem;
+    margin: 2.5rem 0 0.8rem;
+    color: var(--lime);
+  }
+  article :global(p),
+  article :global(li) {
+    color: #d4d4d8;
+    font-size: 1.05rem;
+  }
+  article :global(strong) {
+    color: #fff;
+  }
+  article :global(.tldr) {
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 4px solid var(--lime);
+    padding: 1.2rem 1.4rem;
+    border-radius: 14px;
+    margin: 2rem 0;
+  }
+</style>

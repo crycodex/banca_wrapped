@@ -1,0 +1,37 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<a href="/" class:list={['logo', cls]} aria-label="Wrapped mi Bolsillo, inicio">
+  <img src="/favicon.svg" alt="" width="32" height="32" />
+  <span>wrapped<em>mi bolsillo</em></span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .logo span {
+    display: flex;
+    flex-direction: column;
+  }
+  .logo em {
+    font-style: normal;
+    font-weight: 500;
+    font-size: 0.7rem;
+    color: var(--lime);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+</style>
