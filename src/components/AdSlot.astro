@@ -1,0 +1,42 @@
+---
+// Anuncio discreto de AdSense (un solo bloque, al final de la página, nunca sobre el contenido).
+// Requiere PUBLIC_ADSENSE_SLOT (ID numérico de la unidad "Display" creada en AdSense).
+// Sin esa variable no renderiza nada.
+const slot = import.meta.env.PUBLIC_ADSENSE_SLOT;
+---
+
+{
+  slot && (
+    <aside class="ad container" aria-label="Publicidad">
+      <span class="ad-label">Publicidad</span>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client="ca-pub-6468767225905546"
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </aside>
+  )
+}
+
+<style>
+  .ad {
+    margin: 2.5rem auto 0;
+    max-width: 728px;
+    min-height: 0;
+    text-align: center;
+  }
+  .ad-label {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.4;
+    margin-bottom: 0.35rem;
+  }
+</style>
