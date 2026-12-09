@@ -1,5 +1,6 @@
 import { CATEGORY_META } from './categorize';
 import { dateLong, dateShort, escapeHtml as e, hour12, int, money, moneyRound, pct, WEEKDAYS } from './format';
+import { icon, type IconName } from './icons';
 import type { Stats } from './stats';
 
 export interface Theme {
@@ -16,6 +17,21 @@ export interface Story {
   html: string;
 }
 
+/**
+ * full: everything visible.
+ * censored: same stories, money replaced by a redaction bar.
+ * light: stories rewritten with counts and percentages, no money at all.
+ */
+export type PrivacyMode = 'full' | 'censored' | 'light';
+
+export interface StoryOptions {
+  mode: PrivacyMode;
+  /** Replace names of people with initials */
+  hideNames: boolean;
+}
+
+export const DEFAULT_OPTIONS: StoryOptions = { mode: 'full', hideNames: false };
+
 const T = {
   night: { bg: '#0D0D12', fg: '#FFFFFF', accent: '#C6F432', deco: '#7B5CFF' },
   lime: { bg: '#C6F432', fg: '#0D0D12', accent: '#7B5CFF', deco: '#0D0D12' },
@@ -30,8 +46,15 @@ const T = {
 } satisfies Record<string, Theme>;
 
 /** Counter that animates from 0 to `to`. */
-const count = (to: number, fmt: 'money' | 'int' | 'pct' = 'money', cls = '') =>
-  `<span class="a-count ${cls}" data-to="${to}" data-fmt="${fmt}">${fmt === 'money' ? money(to) : fmt === 'pct' ? pct(to) : int(to)}</span>`;
+const count = (to: number, fmt: 'money' | 'int' | 'pct' = 'money') =>
+  `<span class="a-count" data-to="${to}" data-fmt="${fmt}">${fmt === 'money' ? money(to) : fmt === 'pct' ? pct(to) : int(to)}</span>`;
+
+const CENSOR = `<span class="censor">$•••</span>`;
+
+/** Big sticker icon */
+const sticker = (name: IconName, cls = '') => `<div class="s-icon a-pop ${cls}">${icon(name)}</div>`;
+/** Inline icon that sits in a line of text */
+const ii = (name: IconName) => `<span class="ii">${icon(name)}</span>`;
 
 const decos = (kind: 'circles' | 'stars' | 'blobs' | 'coins' = 'circles') => {
   switch (kind) {
@@ -48,32 +71,53 @@ const decos = (kind: 'circles' | 'stars' | 'blobs' | 'coins' = 'circles') => {
   }
 };
 
-const frame = (inner: string, kind?: Parameters<typeof decos>[0]) => `
+const frame = (inner: string, kind: Parameters<typeof decos>[0], badge: string) => `
   ${decos(kind)}
-  <div class="s-brand">wrapped mi bolsillo</div>
+  <div class="s-brand">wrapped mi bolsillo${badge}</div>
   <div class="s-content">${inner}</div>
   <div class="s-mark">created by <b>cry.code</b></div>`;
 
 /** Fun comparisons in Ecuadorian street prices. */
 function conversion(total: number): string {
-  const options = [
-    { price: 3.5, label: 'encebollados con doble chifle', emoji: '🍲' },
-    { price: 0.45, label: 'pasajes de bus en Quito', emoji: '🚌' },
-    { price: 2.5, label: 'salchipapas de la esquina', emoji: '🍟' },
-    { price: 1.25, label: 'colas con pan', emoji: '🥤' },
+  const options: { price: number; label: string; icon: IconName }[] = [
+    { price: 3.5, label: 'encebollados con doble chifle', icon: 'bowl-food' },
+    { price: 0.45, label: 'pasajes de bus en Quito', icon: 'bus' },
+    { price: 2.5, label: 'salchipapas de la esquina', icon: 'hamburger' },
+    { price: 1.25, label: 'colas con pan', icon: 'coffee' },
   ];
   const o = options[Math.floor(total) % options.length];
-  return `${o.emoji} Eso son <b>${int(total / o.price)}</b> ${o.label}.`;
+  return `${ii(o.icon)} Eso son <b>${int(total / o.price)}</b> ${o.label}.`;
 }
 
 function shortName(name: string, max = 2): string {
   return name.split(' ').slice(0, max).join(' ');
 }
 
-export function buildStories(s: Stats): Story[] {
+function initials(name: string): string {
+  return name
+    .split(' ')
+    .slice(0, 3)
+    .map((w) => `${w[0]?.toUpperCase() ?? ''}.`)
+    .join(' ');
+}
+
+export function buildStories(s: Stats, options: Partial<StoryOptions> = {}): Story[] {
+  const { mode, hideNames } = { ...DEFAULT_OPTIONS, ...options };
+  const light = mode === 'light';
+  const censored = mode === 'censored';
+
+  // Money helpers that respect the privacy mode.
+  const $ = (n: number) => (mode === 'full' ? money(n) : CENSOR);
+  const $r = (n: number) => (mode === 'full' ? moneyRound(n) : CENSOR);
+  const $c = (n: number) => (mode === 'full' ? count(n) : CENSOR);
+  const person = (name: string, max = 3) => e(hideNames ? initials(name) : shortName(name, max));
+
+  const badge = light ? '<span class="s-badge">light</span>' : censored ? '<span class="s-badge">censurado</span>' : '';
   const stories: Story[] = [];
   const add = (id: string, theme: Theme, inner: string, deco?: Parameters<typeof decos>[0]) =>
-    stories.push({ id, theme, html: frame(inner, deco) });
+    stories.push({ id, theme, html: frame(inner, deco, badge) });
+
+  const transfersTotal = s.byCategory.find((c) => c.cat === 'transferencias')?.total ?? 0;
 
   // 1. Intro
   add(
@@ -83,39 +127,55 @@ export function buildStories(s: Stats): Story[] {
      <h1 class="s-huge a-split">Hola, ${e(s.firstName)}</h1>
      <p class="s-body a-up">Revisamos <b class="hl">${int(s.txCount)} movimientos</b> de tu cuenta.</p>
      <p class="s-body a-up">Tu bolsillo tiene cosas que contarte… y no todas son bonitas.</p>
-     <div class="s-emoji a-pop">👀</div>`,
+     ${sticker('eyes')}`,
     'stars',
   );
 
   // 2. Total spent
-  add(
-    'gastaste',
-    T.lime,
-    `<p class="s-title a-up">En ${s.months} ${s.months === 1 ? 'mes' : 'meses'} salieron de tu cuenta</p>
-     <div class="s-number a-pop">${count(s.totalOut)}</div>
-     <p class="s-body a-up">Unos <b>${money(s.dailyAvg)}</b> por día. Tu billetera hizo cardio.</p>
-     <p class="s-pill a-up">${conversion(s.totalOut)}</p>`,
-    'coins',
-  );
+  if (light) {
+    add(
+      'gastaste',
+      T.lime,
+      `<p class="s-title a-up">En ${s.months} ${s.months === 1 ? 'mes' : 'meses'} hiciste</p>
+       <div class="s-number a-pop">${count(s.outCount, 'int')}</div>
+       <p class="s-body a-up">pagos, compras y transferencias. Unos <b>${int(s.outCount / Math.max(1, s.days / 7))} por semana</b>. Tu billetera hizo cardio.</p>
+       <p class="s-pill a-up">${ii('lock-simple')} ¿Cuánto fue? Secreto de estado.</p>`,
+      'coins',
+    );
+  } else {
+    add(
+      'gastaste',
+      T.lime,
+      `<p class="s-title a-up">En ${s.months} ${s.months === 1 ? 'mes' : 'meses'} salieron de tu cuenta</p>
+       <div class="s-number a-pop">${$c(s.totalOut)}</div>
+       <p class="s-body a-up">Unos <b>${$(s.dailyAvg)}</b> por día. Tu billetera hizo cardio.</p>
+       <p class="s-pill a-up">${censored ? `${ii('lock-simple')} Monto censurado por tu propia seguridad.` : conversion(s.totalOut)}</p>`,
+      'coins',
+    );
+  }
 
   // 3. In vs out
   const maxIO = Math.max(s.totalIn, s.totalOut, 1);
-  const netMsg =
-    s.net < 0
-      ? `Chuta… saliste en rojo por <b>${money(-s.net)}</b>. El bolsillo pide auxilio. 🚨`
-      : `Te sobraron <b>${money(s.net)}</b>. ¿Quién eres y qué hiciste con el verdadero tú? 🤨`;
+  const ratio = s.totalIn > 0 ? s.totalOut / s.totalIn - 1 : 0;
+  const netMsg = light
+    ? s.net < 0
+      ? `Chuta… salió <b>${pct(ratio)} más</b> de lo que entró. El bolsillo pide auxilio. ${ii('siren')}`
+      : `Te sobró <b>${pct(s.net / Math.max(1, s.totalIn))}</b> de lo que entró. ¿Quién eres y qué hiciste con el verdadero tú?`
+    : s.net < 0
+      ? `Chuta… saliste en rojo por <b>${$(-s.net)}</b>. El bolsillo pide auxilio. ${ii('siren')}`
+      : `Te sobraron <b>${$(s.net)}</b>. ¿Quién eres y qué hiciste con el verdadero tú?`;
   add(
     'balance',
     T.blue,
     `<p class="s-title a-up">Lo que entró vs. lo que salió</p>
      <div class="s-io">
-       <div class="s-io-row a-up"><span>Entró 💰</span><b>${count(s.totalIn)}</b></div>
+       <div class="s-io-row a-up"><span>${ii('hand-coins')} Entró</span>${light ? '' : `<b>${$c(s.totalIn)}</b>`}</div>
        <div class="s-track"><div class="s-fill a-bar" style="width:${(s.totalIn / maxIO) * 100}%;background:#2EE6A8"></div></div>
-       <div class="s-io-row a-up"><span>Salió 💸</span><b>${count(s.totalOut)}</b></div>
+       <div class="s-io-row a-up"><span>${ii('money-wavy')} Salió</span>${light ? '' : `<b>${$c(s.totalOut)}</b>`}</div>
        <div class="s-track"><div class="s-fill a-bar" style="width:${(s.totalOut / maxIO) * 100}%;background:#FF4FA3"></div></div>
      </div>
      <p class="s-body a-up">${netMsg}</p>
-     ${s.ownMoved > 0 ? `<p class="s-small a-up">*Sin contar ${money(s.ownMoved)} que moviste entre tus propias cuentas. Eso no es ingreso, es malabarismo.</p>` : ''}`,
+     ${s.ownMoved > 0 && !light ? `<p class="s-small a-up">*Sin contar ${$(s.ownMoved)} que moviste entre tus propias cuentas. Eso no es ingreso, es malabarismo.</p>` : ''}`,
     'circles',
   );
 
@@ -128,14 +188,14 @@ export function buildStories(s: Stats): Story[] {
       'categoria',
       T.pink,
       `<p class="s-title a-up">Tu plata se fue más a…</p>
-       <div class="s-emoji s-emoji-xl a-pop">${meta.emoji}</div>
+       ${sticker(meta.icon, 's-icon-xl')}
        <h2 class="s-big a-split">${e(meta.label)}</h2>
-       <p class="s-body a-up"><b>${money(top.total)}</b> · ${pct(top.share)} de todo lo que gastaste</p>
+       <p class="s-body a-up">${light ? '' : `<b>${$(top.total)}</b> · `}<b>${pct(top.share)}</b> de todo lo que gastaste</p>
        <div class="s-cats">
          ${s.byCategory
            .slice(0, 5)
            .map(
-             (c) => `<div class="s-cat a-up"><span>${CATEGORY_META[c.cat].emoji} ${e(CATEGORY_META[c.cat].label)}</span><b>${moneyRound(c.total)}</b>
+             (c) => `<div class="s-cat a-up"><span>${ii(CATEGORY_META[c.cat].icon)} ${e(CATEGORY_META[c.cat].label)}</span><b>${light ? pct(c.share) : $r(c.total)}</b>
                <div class="s-track s-track-thin"><div class="s-fill a-bar" style="width:${(c.total / max) * 100}%"></div></div></div>`,
            )
            .join('')}
@@ -149,26 +209,29 @@ export function buildStories(s: Stats): Story[] {
   if (fav) {
     const joke =
       fav.count >= 15
-        ? 'Eso ya no es amistad, es una relación seria con débito automático. 💘'
+        ? 'Eso ya no es amistad, es una relación seria con débito automático.'
         : fav.count >= 6
-          ? 'Ya mismo le pides factura. 🧾'
-          : 'Generosidad nivel: "yo invito, ñaño". 🫶';
+          ? 'Ya mismo le pides factura.'
+          : 'Generosidad nivel: "yo invito, ñaño".';
+    const second = light
+      ? `<div class="a-up"><b>${count(transfersTotal ? fav.total / transfersTotal : 0, 'pct')}</b><span>de tus transferencias</span></div>`
+      : `<div class="a-up"><b>${$c(fav.total)}</b><span>en total</span></div>`;
     add(
       'persona',
       T.orange,
       `<p class="s-title a-up">Tu persona favorita del año<br><span class="s-small">(según tus transferencias)</span></p>
-       <div class="s-emoji a-pop">🫵</div>
-       <h2 class="s-big a-split">${e(shortName(fav.name, 3))}</h2>
+       ${sticker('hand-pointing')}
+       <h2 class="s-big a-split">${person(fav.name)}</h2>
        <div class="s-stats2">
          <div class="a-up"><b>${count(fav.count, 'int')}</b><span>transferencias</span></div>
-         <div class="a-up"><b>${count(fav.total)}</b><span>en total</span></div>
+         ${second}
        </div>
-       <p class="s-body a-up">${joke}</p>
+       <p class="s-body a-up">${joke} ${ii('heart')}</p>
        ${
          s.topPeople.length > 1
            ? `<p class="s-small a-up">Le siguen: ${s.topPeople
                .slice(1, 4)
-               .map((p) => e(shortName(p.name)))
+               .map((p) => person(p.name, 2))
                .join(', ')}</p>`
            : ''
        }`,
@@ -181,33 +244,34 @@ export function buildStories(s: Stats): Story[] {
     add(
       'comercios',
       T.night,
-      `<p class="s-title a-up">Tus lugares de culto 🛐</p>
+      `<p class="s-title a-up">Tus lugares de culto ${ii('storefront')}</p>
        <p class="s-small a-up">Donde más dejaste la plata (con tarjeta)</p>
        <ol class="s-rank">
          ${s.topMerchants
            .map(
-             (m, i) => `<li class="a-up"><span class="s-rank-n">${i + 1}</span><span class="s-rank-name">${e(m.name)}<small>${m.count} ${m.count === 1 ? 'vez' : 'veces'}</small></span><b>${moneyRound(m.total)}</b></li>`,
+             (m, i) =>
+               `<li class="a-up"><span class="s-rank-n">${i + 1}</span><span class="s-rank-name">${e(m.name)}${light ? '' : `<small>${m.count} ${m.count === 1 ? 'vez' : 'veces'}</small>`}</span><b>${light ? `${m.count}×` : $r(m.total)}</b></li>`,
            )
            .join('')}
        </ol>
-       <p class="s-body a-up">${e(s.topMerchants[0].name)} ya debería darte acciones. 📈</p>`,
+       <p class="s-body a-up">${e(s.topMerchants[0].name)} ya debería darte acciones. ${ii('chart-line-up')}</p>`,
       'circles',
     );
   }
 
-  // 7. Dangerous hour
+  // 7. Dangerous hour (no money involved)
   const maxH = Math.max(...s.hours, 1);
   add(
     'hora',
     T.purple,
-    `<p class="s-title a-up">Tu hora más peligrosa</p>
+    `<p class="s-title a-up">Tu hora más peligrosa ${ii('alarm')}</p>
      <div class="s-number a-pop">${hour12(s.peakHour)}</div>
-     <p class="s-body a-up">A esa hora tu dedo aprieta <b>"Transferir"</b> sin pensarlo dos veces. ⏰</p>
+     <p class="s-body a-up">A esa hora tu dedo aprieta <b>"Transferir"</b> sin pensarlo dos veces.</p>
      <div class="s-hist">
        ${s.hours.map((h, i) => `<div class="s-hbar a-barv ${i === s.peakHour ? 'is-peak' : ''}" style="height:${Math.max(3, (h / maxH) * 100)}%"></div>`).join('')}
      </div>
      <div class="s-hist-labels"><span>12 AM</span><span>12 PM</span><span>11 PM</span></div>
-     <p class="s-pill a-up">📅 Los <b>${WEEKDAYS[s.peakWeekday]}</b> son tu día más caro.</p>`,
+     <p class="s-pill a-up">${ii('calendar-dots')} Los <b>${WEEKDAYS[s.peakWeekday]}</b> son tu día más caro.</p>`,
     'blobs',
   );
 
@@ -216,12 +280,12 @@ export function buildStories(s: Stats): Story[] {
     add(
       'hormiga',
       T.cream,
-      `<p class="s-title a-up">Gastos hormiga 🐜</p>
+      `${sticker('bug')}
+       <p class="s-title a-up">Gastos hormiga</p>
        <p class="s-body a-up">Hiciste</p>
        <div class="s-number a-pop">${count(s.micro.count, 'int')}</div>
-       <p class="s-body a-up">pagos de menos de $5.</p>
-       <p class="s-body a-up">"Es poquito", dijiste. Sumaron <b class="hl-dark">${money(s.micro.total)}</b>.</p>
-       <div class="s-ants a-up">🐜🐜🐜🐜🐜🐜🐜</div>`,
+       <p class="s-body a-up">pagos de menos de $5${light ? `: el <b>${pct(s.micro.count / Math.max(1, s.outCount))}</b> de todos tus pagos` : ''}.</p>
+       <p class="s-body a-up">"Es poquito", dijiste. ${light ? 'Lo que sumaron… mejor ni te digo.' : `Sumaron <b class="hl-dark">${$(s.micro.total)}</b>.`}</p>`,
       'circles',
     );
   }
@@ -229,18 +293,21 @@ export function buildStories(s: Stats): Story[] {
   // 9. Taxes, fees & subscriptions
   const toll = s.taxes + s.fees;
   if (toll > 0 || s.subs.total > 0) {
+    const tollBlock = light
+      ? `<p class="s-body a-up">El banco y el SRI te cobraron algo</p><div class="s-number a-pop">${count(s.taxCount, 'int')}</div><p class="s-body a-up">veces entre ISD, IVA y comisiones.</p>`
+      : `<p class="s-body a-up">Entre impuestos (ISD, IVA, SRI) y comisiones del banco se fueron</p><div class="s-number a-pop">${$c(toll)}</div>`;
     add(
       'impuestos',
       T.red,
-      `<p class="s-title a-up">El impuesto a existir 🧾</p>
-       ${toll > 0 ? `<p class="s-body a-up">Entre impuestos (ISD, IVA, SRI) y comisiones del banco se fueron</p><div class="s-number a-pop">${count(toll)}</div>` : ''}
+      `<p class="s-title a-up">El impuesto a existir ${ii('receipt')}</p>
+       ${toll > 0 ? tollBlock : ''}
        ${
          s.subs.total > 0
-           ? `<p class="s-body a-up">Y las apps y suscripciones internacionales te cobraron <b>${money(s.subs.total)}</b>:</p>
+           ? `<p class="s-body a-up">Y las apps y suscripciones internacionales te cobraron ${light ? `<b>${s.subs.count} veces</b>` : `<b>${$(s.subs.total)}</b>`}:</p>
               <div class="s-chips">${s.subs.services.map((x) => `<span class="a-pop">${e(x)}</span>`).join('')}</div>`
            : ''
        }
-       <p class="s-small a-up">Pagas más por existir en internet que por el Netflix de tu ex. 😮‍💨</p>`,
+       <p class="s-small a-up">Pagas más por existir en internet que por el Netflix de tu ex.</p>`,
       'coins',
     );
   }
@@ -249,24 +316,25 @@ export function buildStories(s: Stats): Story[] {
   add(
     'quiebra',
     T.night,
-    `<p class="s-title a-up">El día de la quiebra 💀</p>
-     <p class="s-body a-up">El <b>${dateLong(s.minBalance.iso)}</b> tu saldo tocó fondo:</p>
-     <div class="s-number s-number-accent a-pop">${count(s.minBalance.amount)}</div>
-     <p class="s-body a-up">Respiraste profundo, cerraste la app y seguiste con tu vida. Respeto. 🫡</p>
-     ${s.biggest ? `<p class="s-pill a-up">💥 Tu gasto más grande: <b>${money(s.biggest.amount)}</b> en ${e(s.biggest.who)} (${dateShort(s.biggest.iso)})</p>` : ''}`,
+    `${sticker('skull')}
+     <p class="s-title a-up">El día de la quiebra</p>
+     <p class="s-body a-up">El <b>${dateLong(s.minBalance.iso)}</b> tu saldo tocó fondo${light ? '.' : ':'}</p>
+     ${light ? '' : `<div class="s-number s-number-accent a-pop">${$c(s.minBalance.amount)}</div>`}
+     <p class="s-body a-up">Respiraste profundo, cerraste la app y seguiste con tu vida. Respeto.</p>
+     ${s.biggest ? `<p class="s-pill a-up">${ii('fire')} Tu gasto más grande${light ? '' : `: <b>${$(s.biggest.amount)}</b>`} fue en ${e(s.biggest.who)} (${dateShort(s.biggest.iso)})</p>` : ''}`,
     'stars',
   );
 
-  // 11. Most expensive month
+  // 11. Most expensive month (bars are relative, so they're safe in every mode)
   if (s.byMonth.length > 1) {
     const maxM = Math.max(...s.byMonth.map((m) => m.total), 1);
     const worst = s.byMonth.reduce((a, b) => (b.total > a.total ? b : a));
     add(
       'meses',
       T.yellow,
-      `<p class="s-title a-up">Tu mes más intenso</p>
+      `<p class="s-title a-up">Tu mes más intenso ${ii('calendar-dots')}</p>
        <h2 class="s-big a-split">${e(worst.label)}</h2>
-       <p class="s-body a-up">Gastaste <b>${money(worst.total)}</b>. Ese mes la billetera pidió vacaciones. 🏖️</p>
+       <p class="s-body a-up">${light ? 'Ese mes' : `Gastaste <b>${$(worst.total)}</b>. Ese mes`} la billetera pidió vacaciones.</p>
        <div class="s-months">
          ${s.byMonth
            .slice(-6)
@@ -285,15 +353,16 @@ export function buildStories(s: Stats): Story[] {
     add(
       'sponsor',
       T.mint,
-      `<p class="s-title a-up">Tu sponsor oficial 🏆</p>
+      `${sticker('trophy')}
+       <p class="s-title a-up">Tu sponsor oficial</p>
        <p class="s-body a-up">Quien más plata te mandó:</p>
-       <h2 class="s-big a-split">${e(shortName(sponsor.name, 3))}</h2>
+       <h2 class="s-big a-split">${person(sponsor.name)}</h2>
        <div class="s-stats2">
-         <div class="a-up"><b>${count(sponsor.total)}</b><span>recibidos</span></div>
+         ${light ? '' : `<div class="a-up"><b>${$c(sponsor.total)}</b><span>recibidos</span></div>`}
          <div class="a-up"><b>${count(sponsor.count, 'int')}</b><span>${sponsor.count === 1 ? 'vez' : 'veces'}</span></div>
        </div>
-       <p class="s-body a-up">Mándale un "gracias" o al menos un sticker. 🙏</p>
-       ${s.saved > 0 ? `<p class="s-pill a-up">🐷 Y guardaste <b>${money(s.saved)}</b> en ahorro. ¡Bien ahí!</p>` : ''}`,
+       <p class="s-body a-up">Mándale un "gracias" o al menos un sticker.</p>
+       ${s.saved > 0 ? `<p class="s-pill a-up">${ii('piggy-bank')} Y guardaste ${light ? 'algo' : `<b>${$(s.saved)}</b>`} en ahorro. ¡Bien ahí!</p>` : ''}`,
       'blobs',
     );
   }
@@ -303,25 +372,38 @@ export function buildStories(s: Stats): Story[] {
     'personalidad',
     T.purple,
     `<p class="s-title a-up">Tu personalidad financiera es…</p>
-     <div class="s-emoji s-emoji-xl a-pop">${s.personality.emoji}</div>
+     ${sticker(s.personality.icon, 's-icon-xl')}
      <h2 class="s-huge s-huge-tight a-split">${e(s.personality.title)}</h2>
      <p class="s-body a-up">${e(s.personality.description)}</p>`,
     'stars',
   );
 
   // 14. Summary card
+  const cells = light
+    ? [
+        ['Movimientos', int(s.txCount)],
+        ['Hora peligrosa', hour12(s.peakHour)],
+        ['Gastos hormiga', int(s.micro.count)],
+        ['Día más caro', WEEKDAYS[s.peakWeekday]],
+      ]
+    : [
+        ['Gasté', $r(s.totalOut)],
+        ['Entró', $r(s.totalIn)],
+        ['Movimientos', int(s.txCount)],
+        ['Hora peligrosa', hour12(s.peakHour)],
+      ];
   add(
     'resumen',
     T.lime,
     `<p class="s-kicker a-up">Mi bolsillo ${new Date(s.end || Date.now()).getFullYear()} · ${e(s.bank)}</p>
-     <h2 class="s-big a-split">${e(s.firstName)}: ${e(s.personality.title)} ${s.personality.emoji}</h2>
+     <div class="s-sum-head">
+       ${sticker(s.personality.icon, 's-icon-sm')}
+       <h2 class="s-big a-split">${e(s.firstName)}: ${e(s.personality.title)}</h2>
+     </div>
      <div class="s-grid">
-       <div class="a-up"><span>Gasté</span><b>${moneyRound(s.totalOut)}</b></div>
-       <div class="a-up"><span>Entró</span><b>${moneyRound(s.totalIn)}</b></div>
-       <div class="a-up"><span>Movimientos</span><b>${int(s.txCount)}</b></div>
-       <div class="a-up"><span>Hora peligrosa</span><b>${hour12(s.peakHour)}</b></div>
-       ${top ? `<div class="a-up"><span>Top categoría</span><b class="s-grid-text">${CATEGORY_META[top.cat].emoji} ${e(CATEGORY_META[top.cat].label)}</b></div>` : ''}
-       ${fav ? `<div class="a-up"><span>Persona favorita</span><b>${e(shortName(fav.name))}</b></div>` : ''}
+       ${cells.map(([k, v]) => `<div class="a-up"><span>${k}</span><b>${v}</b></div>`).join('')}
+       ${top ? `<div class="a-up"><span>Top categoría</span><b class="s-grid-text">${ii(CATEGORY_META[top.cat].icon)} ${e(CATEGORY_META[top.cat].label)}</b></div>` : ''}
+       ${fav ? `<div class="a-up"><span>Persona favorita</span><b class="s-grid-text">${person(fav.name, 2)}</b></div>` : ''}
      </div>
      <p class="s-small a-up">Haz el tuyo en <b>wrapped mi bolsillo</b> · 100% en tu navegador</p>`,
     'coins',

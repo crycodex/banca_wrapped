@@ -9,6 +9,8 @@ export const DEMO_STATS: Stats = {
   days: 341,
   months: 11,
   txCount: 842,
+  outCount: 690,
+  taxCount: 58,
   totalOut: 9876.54,
   totalIn: 9120.3,
   net: -756.24,
@@ -59,7 +61,7 @@ export const DEMO_STATS: Stats = {
   dailyAvg: 28.96,
   personality: {
     title: 'Gourmet de Bolsillo',
-    emoji: '🍗',
+    icon: 'fork-knife',
     description: 'Tu plata tiene sabor a fritada, café y "solo un antojito".',
   },
 };

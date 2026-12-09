@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../lib/icons';
 
 const marquee = ['100% en tu navegador', 'Sin registro', 'Banco Pichincha', 'Historias 9:16', 'Exporta a PNG', 'Chistoso pero honesto', 'Gratis'];
 
@@ -26,13 +28,13 @@ const steps = [
   },
 ];
 
-const features = [
-  { emoji: '💸', title: 'Cuánto se fue', text: 'Total gastado, lo que entró y si saliste en rojo (spoiler: probablemente).', bg: 'var(--lime)' },
-  { emoji: '🫵', title: 'Tu persona favorita', text: 'A quién le transferiste más veces. Ya mismo le pides factura.', bg: 'var(--orange)' },
-  { emoji: '⏰', title: 'Tu hora peligrosa', text: 'La hora y el día en que tu dedo aprieta “Transferir” sin pensar.', bg: 'var(--purple)' },
-  { emoji: '🐜', title: 'Gastos hormiga', text: 'Esos “es poquito” de menos de $5 que sumaron un montón.', bg: 'var(--yellow)' },
-  { emoji: '🧾', title: 'El impuesto a existir', text: 'ISD, IVA, comisiones y suscripciones que se llevaron su parte.', bg: 'var(--pink)' },
-  { emoji: '🥷', title: 'Tu personalidad', text: '¿Banco Humano, Realeza del Súper o Ahorrador Ninja?', bg: 'var(--mint)' },
+const features: { icon: IconName; title: string; text: string; bg: string }[] = [
+  { icon: 'money-wavy', title: 'Cuánto se fue', text: 'Total gastado, lo que entró y si saliste en rojo (spoiler: probablemente).', bg: 'var(--lime)' },
+  { icon: 'hand-pointing', title: 'Tu persona favorita', text: 'A quién le transferiste más veces. Ya mismo le pides factura.', bg: 'var(--orange)' },
+  { icon: 'alarm', title: 'Tu hora peligrosa', text: 'La hora y el día en que tu dedo aprieta “Transferir” sin pensar.', bg: 'var(--purple)' },
+  { icon: 'bug', title: 'Gastos hormiga', text: 'Esos “es poquito” de menos de $5 que sumaron un montón.', bg: 'var(--yellow)' },
+  { icon: 'receipt', title: 'El impuesto a existir', text: 'ISD, IVA, comisiones y suscripciones que se llevaron su parte.', bg: 'var(--pink)' },
+  { icon: 'mask-happy', title: 'Tu personalidad', text: '¿Banco Humano, Realeza del Súper o Ahorrador Ninja?', bg: 'var(--mint)' },
 ];
 ---
 
@@ -44,7 +46,7 @@ const features = [
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow js-hero-up">🇪🇨 Tu año en plata, versión chistosa</p>
+          <p class="eyebrow js-hero-up"><Icon name="sparkle" /> Tu año en plata, versión chistosa</p>
           <h1 class="hero-title">
             <span class="line"><span class="js-word">Tu</span> <span class="js-word">plata</span></span>
             <span class="line"><span class="js-word">tuvo</span> <span class="js-word">un</span> <span class="js-word">año</span></span>
@@ -52,19 +54,19 @@ const features = [
           </h1>
           <p class="lead js-hero-up">
             Sube el PDF de movimientos de tu cuenta y mira a dónde se fue cada dólar, en historias estilo TikTok listas para
-            compartir. Ríete para no llorar. 😅
+            compartir. Ríete para no llorar.
           </p>
           <div class="cta-row js-hero-up">
             <a href="/iniciar" class="btn btn-lg">Iniciar mi wrapped →</a>
-            <a href="#como-funciona" class="btn btn-ghost">¿Cómo funciona?</a>
+            <a href="/tutorial" class="btn btn-ghost"><Icon name="book-open" /> Ver tutorial</a>
           </div>
-          <p class="trust js-hero-up">🔒 Tu PDF nunca sale de tu navegador · No guardamos nada</p>
+          <p class="trust js-hero-up"><Icon name="shield-check" /> Tu PDF nunca sale de tu navegador · No guardamos nada</p>
         </div>
 
         <div class="hero-phone">
-          <div class="sticker s1" aria-hidden="true">💸</div>
-          <div class="sticker s2" aria-hidden="true">🐜</div>
-          <div class="sticker s3" aria-hidden="true">🍗</div>
+          <div class="sticker s1" aria-hidden="true"><Icon name="money-wavy" /></div>
+          <div class="sticker s2" aria-hidden="true"><Icon name="bug" /></div>
+          <div class="sticker s3" aria-hidden="true"><Icon name="hamburger" /></div>
           <div class="sticker s4" aria-hidden="true">$</div>
           <div class="phone js-phone">
             <div class="phone-notch"></div>
@@ -73,7 +75,7 @@ const features = [
               <div class="stage" id="demo-stage"></div>
             </div>
           </div>
-          <p class="demo-note">Datos de ejemplo 👆</p>
+          <p class="demo-note">Datos de ejemplo, no son de nadie</p>
         </div>
       </div>
     </section>
@@ -96,6 +98,7 @@ const features = [
       <div class="container">
         <p class="eyebrow js-reveal">Cómo funciona</p>
         <h2 class="section-title js-reveal">Tres pasos. Cero drama.<br /><span class="muted">(El drama lo pone tu estado de cuenta.)</span></h2>
+        <p class="tuto-link js-reveal"><a href="/tutorial">Ver el tutorial paso a paso <Icon name="arrow-right" /></a></p>
         <div class="steps">
           {
             steps.map((s) => (
@@ -119,7 +122,7 @@ const features = [
           {
             features.map((f) => (
               <article class="feature js-card" style={`--bg:${f.bg}`}>
-                <span class="feature-emoji">{f.emoji}</span>
+                <span class="feature-icon"><Icon name={f.icon} /></span>
                 <h3>{f.title}</h3>
                 <p>{f.text}</p>
               </article>
@@ -133,14 +136,15 @@ const features = [
     <section class="section">
       <div class="container">
         <div class="privacy js-reveal">
-          <div class="lock" aria-hidden="true">🔒</div>
+          <div class="lock" aria-hidden="true"><Icon name="shield-check" /></div>
           <div>
             <h2>Tus datos son tuyos. Punto.</h2>
             <ul>
               <li><b>Todo corre en tu navegador.</b> El PDF se lee en tu dispositivo con JavaScript.</li>
               <li><b>Sin servidor, sin base de datos.</b> No subimos ni guardamos tu archivo.</li>
               <li><b>Sin cookies de rastreo ni analítica.</b> Recargas y todo desaparece.</li>
-              <li><b>¿No nos crees?</b> Abre la pestaña “Red” de tu navegador mientras lo usas. 😉</li>
+              <li><b>Modo censurado y modo light.</b> Comparte tus historias sin mostrar cuánta plata tienes.</li>
+              <li><b>¿No nos crees?</b> Abre la pestaña “Red” de tu navegador mientras lo usas.</li>
             </ul>
             <p class="privacy-links"><a href="/privacidad">Política de privacidad</a> · <a href="/terminos">Términos</a></p>
           </div>
@@ -288,6 +292,20 @@ const features = [
     padding: 1.15rem 1.9rem;
     font-size: 1.05rem;
   }
+  .tuto-link {
+    margin: -1.5rem 0 2rem;
+  }
+  .tuto-link a {
+    color: var(--lime);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .eyebrow :global(.ic),
+  .trust :global(.ic) {
+    vertical-align: -0.15em;
+  }
   .trust {
     color: var(--muted);
     font-size: 0.9rem;
@@ -346,8 +364,15 @@ const features = [
   .sticker {
     position: absolute;
     z-index: 3;
-    font-size: 3.2rem;
-    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    font-size: 2.6rem;
+    background: var(--pink);
+    color: var(--ink);
+    box-shadow: 5px 5px 0 var(--ink), 0 14px 30px rgba(0, 0, 0, 0.4);
     pointer-events: none;
   }
   .s1 {
@@ -357,11 +382,12 @@ const features = [
   .s2 {
     bottom: 22%;
     left: -2%;
-    font-size: 2.6rem;
+    background: var(--yellow);
   }
   .s3 {
     top: 20%;
     right: 0;
+    background: var(--orange);
   }
   .s4 {
     bottom: 10%;
@@ -473,8 +499,17 @@ const features = [
   .feature:hover {
     transform: translateY(-6px) rotate(-1.5deg);
   }
-  .feature-emoji {
-    font-size: 3rem;
+  .feature-icon {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 2.3rem;
+    transform: rotate(-6deg);
+    box-shadow: 5px 5px 0 rgba(13, 13, 18, 0.25);
   }
   .feature h3 {
     font-size: 1.35rem;
@@ -495,7 +530,8 @@ const features = [
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
   .lock {
-    font-size: 5rem;
+    font-size: 5.5rem;
+    color: var(--lime);
   }
   .privacy h2 {
     font-size: clamp(1.8rem, 4vw, 2.8rem);

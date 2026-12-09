@@ -1,4 +1,5 @@
 import type { Category, CategorizedTx, Transaction } from './types';
+import type { IconName } from './icons';
 
 interface Rule {
   cat: Category;
@@ -109,19 +110,19 @@ export function categorize(txs: Transaction[], holder: string): CategorizedTx[] 
   });
 }
 
-export const CATEGORY_META: Record<Category, { label: string; emoji: string; color: string }> = {
-  super: { label: 'Súper y farmacia', emoji: '🛒', color: '#C6F432' },
-  comida: { label: 'Comida y antojos', emoji: '🍗', color: '#FF7A1A' },
-  ocio: { label: 'Salidas y ocio', emoji: '🎬', color: '#FF4FA3' },
-  transporte: { label: 'Transporte', emoji: '🚕', color: '#FFD43B' },
-  suscripciones: { label: 'Apps y suscripciones', emoji: '📲', color: '#7B5CFF' },
-  impuestos: { label: 'Impuestos (ISD/IVA)', emoji: '🧾', color: '#9AA0A6' },
-  transferencias: { label: 'Transferencias a otros', emoji: '💸', color: '#3B82F6' },
-  propias: { label: 'Entre tus cuentas', emoji: '🔁', color: '#666' },
-  ingresos: { label: 'Ingresos', emoji: '💰', color: '#22C55E' },
-  retiros: { label: 'Retiros en efectivo', emoji: '🏧', color: '#14B8A6' },
-  comisiones: { label: 'Comisiones del banco', emoji: '🏦', color: '#EF4444' },
-  pagos: { label: 'Pagos y servicios', emoji: '📑', color: '#F59E0B' },
-  ahorro: { label: 'Ahorro', emoji: '🐷', color: '#F9A8D4' },
-  otros: { label: 'Otras compras', emoji: '🤷', color: '#A3A3A3' },
+export const CATEGORY_META: Record<Category, { label: string; icon: IconName; color: string }> = {
+  super: { label: 'Súper y farmacia', icon: 'shopping-cart', color: '#C6F432' },
+  comida: { label: 'Comida y antojos', icon: 'hamburger', color: '#FF7A1A' },
+  ocio: { label: 'Salidas y ocio', icon: 'popcorn', color: '#FF4FA3' },
+  transporte: { label: 'Transporte', icon: 'taxi', color: '#FFD43B' },
+  suscripciones: { label: 'Apps y suscripciones', icon: 'device-mobile', color: '#7B5CFF' },
+  impuestos: { label: 'Impuestos (ISD/IVA)', icon: 'receipt', color: '#9AA0A6' },
+  transferencias: { label: 'Transferencias a otros', icon: 'hand-heart', color: '#3B82F6' },
+  propias: { label: 'Entre tus cuentas', icon: 'arrows-left-right', color: '#666' },
+  ingresos: { label: 'Ingresos', icon: 'hand-coins', color: '#22C55E' },
+  retiros: { label: 'Retiros en efectivo', icon: 'money', color: '#14B8A6' },
+  comisiones: { label: 'Comisiones del banco', icon: 'bank', color: '#EF4444' },
+  pagos: { label: 'Pagos y servicios', icon: 'lightning', color: '#F59E0B' },
+  ahorro: { label: 'Ahorro', icon: 'piggy-bank', color: '#F9A8D4' },
+  otros: { label: 'Otras compras', icon: 'storefront', color: '#A3A3A3' },
 };

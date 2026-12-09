@@ -148,7 +148,7 @@ export class StoryPlayer {
     let downX = 0;
     let wasPaused = false;
     const onDown = (ev: PointerEvent) => {
-      if ((ev.target as HTMLElement).closest('button, a')) return;
+      if ((ev.target as HTMLElement).closest('button, a, .coach') || document.querySelector('dialog[open]')) return;
       downAt = performance.now();
       downX = ev.clientX;
       wasPaused = this.paused;
@@ -167,6 +167,7 @@ export class StoryPlayer {
       } else if (!wasPaused) this.resume();
     };
     const onKey = (ev: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if (ev.key === 'ArrowRight') this.next();
       else if (ev.key === 'ArrowLeft') this.prev();
       else if (ev.key === ' ') {

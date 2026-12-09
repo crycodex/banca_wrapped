@@ -177,16 +177,6 @@
   background: color-mix(in srgb, var(--fg) 12%, transparent);
 }
 
-.s-emoji {
-  font-size: 15cqw;
-  line-height: 1;
-  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
-}
-
-.s-emoji-xl {
-  font-size: 24cqw;
-}
-
 .hl {
   background: var(--accent);
   color: var(--bg);
@@ -413,11 +403,6 @@
   font-weight: 700;
 }
 
-.s-ants {
-  font-size: 8cqw;
-  letter-spacing: 1cqw;
-}
-
 /* summary */
 .s-grid {
   display: grid;
@@ -518,4 +503,87 @@
   width: 16cqw;
   height: 16cqw;
   font-size: 8cqw;
+}
+
+/* icons */
+.ic {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  display: inline-block;
+}
+
+.ii {
+  display: inline-flex;
+  vertical-align: -0.14em;
+}
+
+.ii .ic {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.s-icon {
+  width: 18cqw;
+  height: 18cqw;
+  border-radius: 5cqw;
+  display: grid;
+  place-items: center;
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 1.4cqw 1.4cqw 0 var(--accent);
+  transform: rotate(-6deg);
+  flex: none;
+}
+
+.s-icon .ic {
+  width: 64%;
+  height: 64%;
+}
+
+.s-icon-xl {
+  width: 26cqw;
+  height: 26cqw;
+  border-radius: 7cqw;
+  box-shadow: 1.8cqw 1.8cqw 0 var(--accent);
+}
+
+.s-icon-sm {
+  width: 14cqw;
+  height: 14cqw;
+  border-radius: 4cqw;
+  box-shadow: 1cqw 1cqw 0 var(--accent);
+}
+
+.s-sum-head {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+}
+
+.s-sum-head .s-big {
+  font-size: 8cqw;
+}
+
+/* privacy */
+.censor {
+  display: inline-block;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0 0.22em;
+  border-radius: 0.14em;
+  letter-spacing: 0.04em;
+  transform: rotate(-2deg);
+  line-height: 1.1;
+}
+
+.s-badge {
+  display: inline-block;
+  margin-left: 2cqw;
+  padding: 0.6cqw 2cqw;
+  border-radius: 4cqw;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 2.6cqw;
+  vertical-align: 0.2cqw;
 }

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
 ---
 
 <Layout title="Iniciar · Wrapped mi Bolsillo">
@@ -9,23 +10,23 @@ import Logo from '../components/Logo.astro';
     <section class="panel upload" aria-labelledby="up-title">
       <header class="topbar">
         <Logo />
-        <a href="/" class="back">← Volver</a>
+        <a href="/" class="back"><Icon name="caret-left" /> Volver</a>
       </header>
 
       <div class="upload-body">
         <p class="eyebrow">Paso 1 de 1 (sí, solo uno)</p>
         <h1 id="up-title">Sube tu estado de cuenta</h1>
-        <p class="sub">PDF de <b>movimientos de cuenta</b> de Banco Pichincha 🇪🇨</p>
+        <p class="sub">PDF de <b>movimientos de cuenta</b> de Banco Pichincha (Ecuador). <a href="/tutorial#descargar" class="help"><Icon name="question" /> ¿Cómo lo descargo?</a></p>
 
         <label class="drop" id="drop" tabindex="0">
           <input type="file" id="file" accept="application/pdf,.pdf" class="sr-only" />
-          <span class="drop-icon" aria-hidden="true">📄</span>
+          <span class="drop-icon" aria-hidden="true"><Icon name="file-pdf" /></span>
           <span class="drop-title">Arrastra tu PDF aquí</span>
           <span class="drop-hint">o toca para elegirlo</span>
         </label>
 
         <form class="password" id="pw-form" hidden>
-          <label for="pw">🔐 Tu PDF tiene contraseña. Escríbela (no sale de tu navegador):</label>
+          <label for="pw"><Icon name="lock-key" /> Tu PDF tiene contraseña. Escríbela (no sale de tu navegador):</label>
           <div class="pw-row">
             <input id="pw" type="password" autocomplete="off" required />
             <button class="btn" type="submit">Abrir</button>
@@ -36,9 +37,10 @@ import Logo from '../components/Logo.astro';
         <p class="error" id="error" role="alert" hidden></p>
 
         <ul class="facts">
-          <li>🔒 Se procesa 100% en tu navegador</li>
-          <li>🗑️ No guardamos nada</li>
-          <li>📲 Historias 9:16 en PNG</li>
+          <li><Icon name="shield-check" /> Se procesa 100% en tu navegador</li>
+          <li><Icon name="trash" /> No guardamos nada</li>
+          <li><Icon name="eye-slash" /> Modo censurado y light</li>
+          <li><Icon name="image" /> Historias 9:16 en PNG</li>
         </ul>
         <p class="legal">Al subirlo aceptas los <a href="/terminos">términos</a> y la <a href="/privacidad">política de privacidad</a>.</p>
       </div>
@@ -47,7 +49,7 @@ import Logo from '../components/Logo.astro';
     <!-- LOADING -->
     <section class="panel loading" aria-live="polite">
       <div class="loader">
-        <div class="coin" aria-hidden="true">$</div>
+        <div class="coin" aria-hidden="true"><Icon name="wallet" /></div>
         <p class="loading-msg" id="loading-msg">Abriendo tu PDF…</p>
         <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
       </div>
@@ -59,19 +61,60 @@ import Logo from '../components/Logo.astro';
         <div class="frame story-frame" id="frame" tabindex="0" aria-roledescription="historias" aria-label="Tus historias. Toca a la derecha para avanzar, a la izquierda para volver.">
           <div class="bars" id="bars"></div>
           <div class="stage" id="stage"></div>
-          <button class="nav-btn nav-prev" id="prev" aria-label="Historia anterior">‹</button>
-          <button class="nav-btn nav-next" id="next" aria-label="Siguiente historia">›</button>
+          <button class="nav-btn nav-prev" id="prev" aria-label="Historia anterior"><Icon name="caret-left" /></button>
+          <button class="nav-btn nav-next" id="next" aria-label="Siguiente historia"><Icon name="caret-right" /></button>
+
+          <div class="coach" id="coach" hidden>
+            <div class="coach-zone coach-left"><Icon name="hand-tap" /><span>Toca aquí<br />para volver</span></div>
+            <div class="coach-zone coach-right"><Icon name="hand-tap" /><span>Toca aquí<br />para avanzar</span></div>
+            <div class="coach-center">
+              <p><Icon name="hand-grabbing" /> Mantén presionado para pausar</p>
+              <p><Icon name="hand-swipe-left" /> o desliza para cambiar</p>
+              <button class="btn" id="coach-ok" type="button">¡Entendido!</button>
+            </div>
+          </div>
         </div>
 
         <div class="controls">
-          <button class="ctl" id="pause" aria-label="Pausar">⏸</button>
-          <button class="ctl ctl-main" id="dl-one">⬇ Descargar PNG</button>
-          <button class="ctl" id="dl-all">⬇ Todas</button>
-          <button class="ctl" id="restart" aria-label="Subir otro PDF">↺</button>
+          <button class="ctl" id="pause" aria-label="Pausar"><Icon name="pause" /></button>
+          <button class="ctl" id="privacy" aria-label="Privacidad"><Icon name="eye-slash" /><span class="ctl-label" id="privacy-label">Completo</span></button>
+          <button class="ctl ctl-main" id="dl-one"><Icon name="download-simple" /> PNG</button>
+          <button class="ctl" id="dl-all" aria-label="Descargar todas"><Icon name="cards" /><span class="ctl-label">Todas</span></button>
+          <button class="ctl" id="restart" aria-label="Subir otro PDF"><Icon name="arrow-counter-clockwise" /></button>
         </div>
         <p class="hint">Toca los lados o usa ← → · Mantén presionado para pausar</p>
       </div>
     </section>
+
+    <dialog class="sheet" id="mode-dialog" aria-labelledby="mode-title">
+      <form method="dialog" id="mode-form">
+        <h2 id="mode-title">¿Cómo quieres tu wrapped?</h2>
+        <p class="sheet-sub">Elige cuánto mostrar. Lo puedes cambiar cuando quieras desde el botón <Icon name="eye-slash" />.</p>
+        <div class="modes">
+          <label class="mode" style="--c: var(--lime)">
+            <input type="radio" name="mode" value="full" checked />
+            <span class="mode-icon"><Icon name="eye" /></span>
+            <span class="mode-text"><b>Completo</b><small>Todo a la vista: montos, saldos y nombres. Ideal para verlo tú.</small></span>
+          </label>
+          <label class="mode" style="--c: var(--pink)">
+            <input type="radio" name="mode" value="censored" />
+            <span class="mode-icon"><Icon name="eye-slash" /></span>
+            <span class="mode-text"><b>Censurado</b><small>Las mismas historias, pero cada monto sale tachado como documento secreto.</small></span>
+          </label>
+          <label class="mode" style="--c: var(--purple)">
+            <input type="radio" name="mode" value="light" />
+            <span class="mode-icon"><Icon name="share-network" /></span>
+            <span class="mode-text"><b>Light para redes</b><small>Ni un solo dólar: solo porcentajes, conteos y chisme. Listo para tus stories.</small></span>
+          </label>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="hideNames" />
+          <span class="switch-ui" aria-hidden="true"></span>
+          <span>Ocultar nombres de personas <small>(se muestran iniciales)</small></span>
+        </label>
+        <button class="btn btn-block" type="submit" id="mode-submit">Ver mi wrapped <Icon name="arrow-right" /></button>
+      </form>
+    </dialog>
 
     <div class="toast" id="toast" role="status" hidden></div>
   </main>
@@ -82,10 +125,11 @@ import Logo from '../components/Logo.astro';
   import { readPdf, PdfPasswordError } from '../lib/pdf';
   import { parseStatement, UnsupportedBankError } from '../lib/parsers';
   import { categorize } from '../lib/categorize';
-  import { computeStats } from '../lib/stats';
-  import { buildStories } from '../lib/stories';
+  import { computeStats, type Stats } from '../lib/stats';
+  import { buildStories, type PrivacyMode, type StoryOptions } from '../lib/stories';
   import { StoryPlayer } from '../lib/player';
   import { download, storyFilename, storyToPng } from '../lib/export';
+  import { icon } from '../lib/icons';
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const app = document.querySelector<HTMLElement>('.app')!;
@@ -96,17 +140,22 @@ import Logo from '../components/Logo.astro';
   const pwInput = $<HTMLInputElement>('pw');
   const pwError = $('pw-error');
   const toast = $('toast');
+  const dialog = $<HTMLDialogElement>('mode-dialog');
+  const modeForm = $<HTMLFormElement>('mode-form');
+
+  const MODE_LABEL: Record<PrivacyMode, string> = { full: 'Completo', censored: 'Censurado', light: 'Light' };
 
   let buffer: ArrayBuffer | null = null;
+  let stats: Stats | null = null;
   let player: StoryPlayer | null = null;
+  let options: StoryOptions = { mode: 'full', hideNames: false };
+  let coachShown = false;
 
   const LOADING_MSGS = [
-    'Contando tus cafés… ☕',
-    'Buscando a dónde se fue tu plata… 🔎',
-    'Sumando los "es poquito"… 🐜',
-    'Preguntándole al SRI cuánto le diste… 🧾',
-    'Calculando tu nivel de generosidad… 🫶',
-    'Preparando el drama… 🎬',
+    'Contando tus cafés…',
+    'Buscando a dónde se fue tu plata…',
+    'Sumando los "es poquito"…',
+    'Preguntándole al SRI cuánto le diste…',
   ];
 
   function setState(state: 'upload' | 'loading' | 'wrapped') {
@@ -117,7 +166,8 @@ import Logo from '../components/Logo.astro';
   }
 
   function showError(msg: string) {
-    errorEl.textContent = msg;
+    errorEl.innerHTML = `${icon('warning-circle')} <span></span>`;
+    errorEl.querySelector('span')!.textContent = msg;
     errorEl.hidden = false;
     gsap.fromTo(errorEl, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
   }
@@ -135,7 +185,7 @@ import Logo from '../components/Logo.astro';
     const msg = $('loading-msg');
     const fill = $('loading-fill');
     const tl = gsap.timeline();
-    LOADING_MSGS.slice(0, 4).forEach((m, i) => {
+    LOADING_MSGS.forEach((m, i) => {
       tl.call(() => void (msg.textContent = m), [], i * 0.55);
       tl.fromTo(msg, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.25 }, i * 0.55);
     });
@@ -152,9 +202,10 @@ import Logo from '../components/Logo.astro';
       const loading = runLoading();
       const parsed = parseStatement(pages);
       const txs = categorize(parsed.transactions, parsed.holder);
-      const stats = computeStats(txs, parsed.holder, parsed.bank);
+      stats = computeStats(txs, parsed.holder, parsed.bank);
       await loading;
-      startWrapped(buildStories(stats));
+      setState('wrapped');
+      openModeDialog(true);
       if (parsed.warnings > 0) showToast(`Ojo: ${parsed.warnings} movimientos no cuadraron con el saldo. Los números pueden variar un poco.`, 4000);
     } catch (err) {
       if (err instanceof PdfPasswordError) {
@@ -167,10 +218,10 @@ import Logo from '../components/Logo.astro';
       }
       setState('upload');
       buffer = null;
-      if (err instanceof UnsupportedBankError) showError(`😬 ${err.message} Por ahora solo soportamos el reporte de movimientos de cuenta de Banco Pichincha.`);
+      if (err instanceof UnsupportedBankError) showError(`${err.message} Por ahora solo soportamos el reporte de movimientos de cuenta de Banco Pichincha.`);
       else {
         console.error(err);
-        showError('😵 No pudimos leer ese PDF. ¿Seguro que es el reporte de movimientos y no está dañado?');
+        showError('No pudimos leer ese PDF. ¿Seguro que es el reporte de movimientos y que no está dañado?');
       }
     }
   }
@@ -178,7 +229,7 @@ import Logo from '../components/Logo.astro';
   async function handleFile(file: File | undefined) {
     if (!file) return;
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      showError('Eso no es un PDF. Tu bolsillo merece un PDF. 📄');
+      showError('Eso no es un PDF. Tu bolsillo merece un PDF.');
       return;
     }
     pwForm.hidden = true;
@@ -186,10 +237,41 @@ import Logo from '../components/Logo.astro';
     await processFile();
   }
 
-  function startWrapped(stories: ReturnType<typeof buildStories>) {
+  // ---------- Privacy mode ----------
+  function openModeDialog(first = false) {
+    player?.pause();
+    updatePause();
+    (modeForm.elements.namedItem('mode') as RadioNodeList).value = options.mode;
+    (modeForm.elements.namedItem('hideNames') as HTMLInputElement).checked = options.hideNames;
+    $('mode-submit').innerHTML = `${first ? 'Ver mi wrapped' : 'Aplicar'} ${icon('arrow-right')}`;
+    dialog.dataset.first = first ? '1' : '';
+    dialog.showModal();
+    gsap.fromTo(dialog, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: 'back.out(1.6)' });
+    gsap.from(dialog.querySelectorAll('.mode, .switch'), { y: 16, autoAlpha: 0, duration: 0.4, stagger: 0.06, delay: 0.1 });
+  }
+
+  modeForm.addEventListener('submit', () => {
+    const data = new FormData(modeForm);
+    options = { mode: (data.get('mode') as PrivacyMode) ?? 'full', hideNames: data.get('hideNames') === 'on' };
+    $('privacy-label').textContent = MODE_LABEL[options.mode];
+    startWrapped(player?.index ?? 0);
+  });
+
+  // Closing with Esc keeps the current state (or starts with defaults the first time).
+  dialog.addEventListener('cancel', () => {
+    if (dialog.dataset.first) startWrapped(0);
+    else {
+      player?.resume();
+      updatePause();
+    }
+  });
+
+  // ---------- Viewer ----------
+  function startWrapped(at = 0) {
+    if (!stats) return;
     player?.destroy();
-    setState('wrapped');
     const bars = $('bars');
+    const stories = buildStories(stats, options);
     player = new StoryPlayer($('stage'), bars, stories, {
       duration: 7,
       onChange: (_, s) => {
@@ -199,20 +281,48 @@ import Logo from '../components/Logo.astro';
       onEnd: () => {
         player?.pause();
         updatePause();
-        showToast('¡Eso fue todo! Descarga tus historias y compártelas 🎉', 3000);
+        showToast('¡Eso fue todo! Descarga tus historias y compártelas.', 3000);
       },
     });
-    player.go(0);
+    player.go(Math.min(at, stories.length - 1));
     $('frame').focus({ preventScroll: true });
+    if (!coachShown) showCoach();
     updatePause();
   }
+
+  function showCoach() {
+    coachShown = true;
+    const coach = $('coach');
+    player?.pause();
+    coach.hidden = false;
+    gsap.fromTo(coach, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
+    gsap.from(coach.querySelectorAll('.coach-zone, .coach-center > *'), { scale: 0.8, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: 'back.out(2)' });
+    gsap.to(coach.querySelectorAll('.coach-zone .ic'), { y: -8, duration: 0.6, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+  }
+
+  $('coach-ok').addEventListener('click', () => {
+    const coach = $('coach');
+    gsap.to(coach, {
+      autoAlpha: 0,
+      duration: 0.3,
+      onComplete: () => {
+        coach.hidden = true;
+        gsap.killTweensOf(coach.querySelectorAll('.ic'));
+        player?.go(player.index);
+        player?.resume();
+        updatePause();
+      },
+    });
+  });
 
   function updatePause() {
     const b = $('pause');
     const paused = player?.paused ?? false;
-    b.textContent = paused ? '▶' : '⏸';
+    b.innerHTML = icon(paused ? 'play' : 'pause');
     b.setAttribute('aria-label', paused ? 'Reanudar' : 'Pausar');
   }
+
+  const filename = (i: number, id: string) => storyFilename(i, options.mode === 'full' ? id : `${options.mode}-${id}`);
 
   async function exportCurrent() {
     if (!player) return;
@@ -221,7 +331,7 @@ import Logo from '../components/Logo.astro';
     player.settle();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const url = await storyToPng(player.current());
-    download(url, storyFilename(player.index, player.stories[player.index].id));
+    download(url, filename(player.index, player.stories[player.index].id));
     if (!wasPaused) player.resume();
     updatePause();
   }
@@ -261,15 +371,16 @@ import Logo from '../components/Logo.astro';
     player?.toggle();
     updatePause();
   });
+  $('privacy').addEventListener('click', () => openModeDialog(false));
   $('dl-one').addEventListener('click', async (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     try {
       await exportCurrent();
-      showToast('PNG descargado 📲');
+      showToast('PNG descargado');
     } catch (err) {
       console.error(err);
-      showToast('No se pudo generar la imagen 😢');
+      showToast('No se pudo generar la imagen');
     } finally {
       btn.disabled = false;
     }
@@ -288,13 +399,13 @@ import Logo from '../components/Logo.astro';
         player.settle();
         await new Promise((r) => setTimeout(r, 120));
         const url = await storyToPng(player.current());
-        download(url, storyFilename(i, player.stories[i].id));
+        download(url, filename(i, player.stories[i].id));
         await new Promise((r) => setTimeout(r, 250));
       }
-      showToast('¡Listo! Todas tus historias descargadas 🎉');
+      showToast('¡Listo! Todas tus historias descargadas.');
     } catch (err) {
       console.error(err);
-      showToast('Algo falló al generar las imágenes 😢');
+      showToast('Algo falló al generar las imágenes');
     } finally {
       player.go(start, { instant: true });
       player.pause();
@@ -307,6 +418,7 @@ import Logo from '../components/Logo.astro';
     player?.destroy();
     player = null;
     buffer = null;
+    stats = null;
     fileInput.value = '';
     pwForm.hidden = true;
     setState('upload');
@@ -403,7 +515,8 @@ import Logo from '../components/Logo.astro';
     outline: none;
   }
   .drop-icon {
-    font-size: 3.4rem;
+    font-size: 4rem;
+    color: var(--lime);
     transition: transform 0.3s;
   }
   .drop.is-over .drop-icon {
@@ -461,6 +574,9 @@ import Logo from '../components/Logo.astro';
     gap: 0.6rem;
   }
   .facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     padding: 0.5rem 0.9rem;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.06);
@@ -483,6 +599,10 @@ import Logo from '../components/Logo.astro';
     gap: 1.4rem;
     text-align: center;
     padding: 2rem;
+  }
+  .coin :global(.ic) {
+    width: 60%;
+    height: 60%;
   }
   .coin {
     width: 7rem;
@@ -625,7 +745,246 @@ import Logo from '../components/Logo.astro';
     box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
   }
 
+
+  .help {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--lime);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .error {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .error :global(.ic),
+  .password label :global(.ic) {
+    flex: none;
+    font-size: 1.3em;
+    vertical-align: -0.25em;
+  }
+  .nav-btn :global(.ic) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .ctl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+  .ctl :global(.ic) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* coach marks */
+  .coach {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    grid-template-rows: 1fr auto;
+    background: rgba(13, 13, 18, 0.82);
+    backdrop-filter: blur(3px);
+    color: #fff;
+  }
+  .coach-zone {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.6rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .coach-left {
+    border-right: 2px dashed rgba(255, 255, 255, 0.35);
+  }
+  .coach-zone :global(.ic) {
+    width: 3.2rem;
+    height: 3.2rem;
+    color: var(--lime);
+  }
+  .coach-center {
+    grid-column: 1 / -1;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 1.2rem 1rem 2rem;
+    border-top: 2px dashed rgba(255, 255, 255, 0.35);
+  }
+  .coach-center p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+  }
+  .coach-center :global(.ic) {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--pink);
+  }
+  .coach-center .btn {
+    margin-top: 0.6rem;
+  }
+
+  /* mode sheet */
+  .sheet {
+    width: min(520px, calc(100vw - 1.5rem));
+    max-height: calc(100svh - 1.5rem);
+    padding: 1.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 28px;
+    background: #15151d;
+    color: #fff;
+    box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.9);
+  }
+  .sheet::backdrop {
+    background: rgba(5, 5, 8, 0.7);
+    backdrop-filter: blur(6px);
+  }
+  .sheet h2 {
+    font-size: clamp(1.5rem, 5vw, 1.9rem);
+  }
+  .sheet-sub {
+    color: var(--muted);
+    margin: 0.6rem 0 1.2rem;
+  }
+  .sheet-sub :global(.ic) {
+    vertical-align: -0.15em;
+  }
+  .modes {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .mode {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    background: var(--ink);
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      transform 0.2s,
+      background 0.2s;
+  }
+  .mode:hover {
+    transform: translateY(-2px);
+  }
+  .mode input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mode:has(input:checked) {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 10%, var(--ink));
+  }
+  .mode:has(input:focus-visible) {
+    outline: 3px solid var(--pink);
+    outline-offset: 2px;
+  }
+  .mode-icon {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--c);
+    color: var(--ink);
+    transform: rotate(-6deg);
+    transition: transform 0.3s;
+  }
+  .mode:has(input:checked) .mode-icon {
+    transform: rotate(0) scale(1.08);
+  }
+  .mode-icon :global(.ic) {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .mode-text {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .mode-text b {
+    font-family: var(--display);
+  }
+  .mode-text small {
+    color: #c4c4cc;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 1.2rem 0 1.4rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .switch small {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .switch input {
+    position: absolute;
+    opacity: 0;
+  }
+  .switch-ui {
+    flex: none;
+    width: 2.9rem;
+    height: 1.65rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    position: relative;
+    transition: background 0.2s;
+  }
+  .switch-ui::after {
+    content: '';
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .switch input:checked + .switch-ui {
+    background: var(--lime);
+  }
+  .switch input:checked + .switch-ui::after {
+    transform: translateX(1.25rem);
+    background: var(--ink);
+  }
+  .switch input:focus-visible + .switch-ui {
+    outline: 3px solid var(--pink);
+    outline-offset: 2px;
+  }
+  .btn-block {
+    width: 100%;
+    justify-content: center;
+  }
+
   @media (max-width: 560px) {
+    .ctl-label {
+      display: none;
+    }
     .wrapped {
       padding: 0;
     }

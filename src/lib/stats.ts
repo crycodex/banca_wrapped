@@ -1,4 +1,5 @@
 import type { Category, CategorizedTx } from './types';
+import type { IconName } from './icons';
 
 export interface Ranked {
   name: string;
@@ -8,7 +9,7 @@ export interface Ranked {
 
 export interface Personality {
   title: string;
-  emoji: string;
+  icon: IconName;
   description: string;
 }
 
@@ -20,6 +21,8 @@ export interface Stats {
   days: number;
   months: number;
   txCount: number;
+  outCount: number;
+  taxCount: number;
   totalOut: number;
   totalIn: number;
   net: number;
@@ -80,20 +83,20 @@ function pickPersonality(s: Omit<Stats, 'personality'>): Personality {
   const share = (c: Category) => s.byCategory.find((b) => b.cat === c)?.share ?? 0;
   const microShare = s.micro.count / Math.max(1, s.txCount);
   if (s.net > 0 && s.totalOut > 0 && s.net / s.totalIn > 0.2)
-    return { title: 'Ahorrador Ninja', emoji: '🥷', description: 'Entró más de lo que salió. Nadie sabe cómo lo hiciste, ni tu banco.' };
+    return { title: 'Ahorrador Ninja', icon: 'sword', description: 'Entró más de lo que salió. Nadie sabe cómo lo hiciste, ni tu banco.' };
   if (share('transferencias') > 0.3)
-    return { title: 'El Banco Humano', emoji: '🏦', description: 'Tus panas no necesitan préstamos: te tienen a ti. Cobras 0% de interés y 100% de cariño.' };
+    return { title: 'El Banco Humano', icon: 'bank', description: 'Tus panas no necesitan préstamos: te tienen a ti. Cobras 0% de interés y 100% de cariño.' };
   if (share('suscripciones') + share('impuestos') > 0.18)
-    return { title: 'Suscriptor Serial', emoji: '📲', description: 'Si existe una app con prueba gratis, tú ya la estás pagando.' };
+    return { title: 'Suscriptor Serial', icon: 'device-mobile', description: 'Si existe una app con prueba gratis, tú ya la estás pagando.' };
   if (share('super') > 0.25)
-    return { title: 'Realeza del Súper', emoji: '🛒', description: 'Conoces los pasillos mejor que los empleados. El carrito ya sabe tu nombre.' };
+    return { title: 'Realeza del Súper', icon: 'crown', description: 'Conoces los pasillos mejor que los empleados. El carrito ya sabe tu nombre.' };
   if (share('comida') > 0.2)
-    return { title: 'Gourmet de Bolsillo', emoji: '🍗', description: 'Tu plata tiene sabor a fritada, café y "solo un antojito".' };
+    return { title: 'Gourmet de Bolsillo', icon: 'fork-knife', description: 'Tu plata tiene sabor a fritada, café y "solo un antojito".' };
   if (share('retiros') > 0.25)
-    return { title: 'Efectivo Old School', emoji: '💵', description: 'Cajero automático: tu mejor amigo. Las tarjetas son para los débiles.' };
+    return { title: 'Efectivo Old School', icon: 'money', description: 'Cajero automático: tu mejor amigo. Las tarjetas son para los débiles.' };
   if (microShare > 0.45)
-    return { title: 'Hormiga Profesional', emoji: '🐜', description: 'De $1 en $1 armaste un imperio... de gastos.' };
-  return { title: 'Equilibrista Financiero', emoji: '🤹', description: 'Un poquito de todo, mucho de nada. Vives al filo, pero con estilo.' };
+    return { title: 'Hormiga Profesional', icon: 'bug', description: 'De $1 en $1 armaste un imperio... de gastos.' };
+  return { title: 'Equilibrista Financiero', icon: 'scales', description: 'Un poquito de todo, mucho de nada. Vives al filo, pero con estilo.' };
 }
 
 export function computeStats(txs: CategorizedTx[], holder: string, bank: string): Stats {
@@ -180,6 +183,8 @@ export function computeStats(txs: CategorizedTx[], holder: string, bank: string)
     days: spanDays,
     months: Math.max(1, Math.round(spanDays / 30.4)),
     txCount: sorted.length,
+    outCount: out.length,
+    taxCount: real.filter((t) => t.amount < 0 && (t.category === 'impuestos' || t.category === 'comisiones')).length,
     totalOut,
     totalIn,
     net: round(totalIn - totalOut),

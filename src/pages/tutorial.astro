@@ -1,0 +1,679 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../lib/icons';
+
+const toc: { id: string; n: string; title: string }[] = [
+  { id: 'descargar', n: '01', title: 'Descarga tu PDF' },
+  { id: 'subir', n: '02', title: 'Súbelo' },
+  { id: 'modo', n: '03', title: 'Elige tu modo' },
+  { id: 'navegar', n: '04', title: 'Mira tus historias' },
+  { id: 'compartir', n: '05', title: 'Descarga y comparte' },
+];
+
+const pdfSteps: { icon: IconName; text: string }[] = [
+  { icon: 'device-mobile', text: 'Entra a la <b>Banca Web</b> o abre la app de <b>Banco Pichincha</b>.' },
+  { icon: 'wallet', text: 'Abre tu <b>cuenta</b> (ahorros o corriente) y ve a <b>Movimientos</b>.' },
+  { icon: 'calendar-dots', text: 'Elige el <b>rango de fechas</b>. Para un wrapped del año: desde el 1 de enero hasta hoy.' },
+  { icon: 'file-pdf', text: 'Descarga el reporte en <b>PDF</b> y guárdalo en tu celular o compu.' },
+];
+
+const gestures: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'hand-tap', title: 'Toca a la derecha', text: 'Pasas a la siguiente historia.' },
+  { icon: 'hand-tap', title: 'Toca a la izquierda', text: 'Vuelves a la anterior.' },
+  { icon: 'hand-grabbing', title: 'Mantén presionado', text: 'Pausas para leer con calma.' },
+  { icon: 'hand-swipe-left', title: 'Desliza', text: 'También cambias de historia.' },
+  { icon: 'keyboard', title: 'En compu', text: 'Usa ← → y la barra espaciadora para pausar.' },
+];
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: '¿De verdad no guardan mi PDF?',
+    a: 'De verdad. El archivo se lee con JavaScript dentro de tu navegador; no hay servidor que lo reciba. Si recargas la página, todo desaparece. Puedes comprobarlo en la pestaña “Red” de las herramientas de desarrollador.',
+  },
+  {
+    q: 'Mi PDF pide contraseña, ¿qué hago?',
+    a: 'Escríbela cuando la web te la pida. Se usa solo para abrir el archivo en tu dispositivo y no se envía a ningún lado.',
+  },
+  {
+    q: '¿Por qué un número no cuadra con mi banco?',
+    a: 'Las categorías se calculan automáticamente con reglas, así que pueden confundir algún comercio. Además, no contamos como gasto la plata que mueves entre tus propias cuentas ni lo que mandas a tu ahorro. Tu estado de cuenta oficial siempre manda.',
+  },
+  {
+    q: '¿Qué diferencia hay entre censurado y light?',
+    a: 'Censurado muestra las mismas historias pero tapa cada monto con una barra. Light las reescribe con porcentajes y conteos, sin un solo dólar, para que nadie pueda adivinar cuánto tienes.',
+  },
+  {
+    q: '¿Funciona con otros bancos?',
+    a: 'Por ahora solo con el reporte de movimientos de cuenta de Banco Pichincha. Más bancos pronto.',
+  },
+];
+---
+
+<Layout title="Tutorial · Wrapped mi Bolsillo" description="Cómo descargar tu PDF de Banco Pichincha, crear tu wrapped y compartirlo en historias sin mostrar tu plata.">
+  <Nav />
+
+  <main>
+    <header class="container intro">
+      <p class="eyebrow js-up"><Icon name="book-open" /> Tutorial</p>
+      <h1 class="js-up">Tu wrapped en<br /><span class="hl">5 pasos</span></h1>
+      <p class="lead js-up">De tu banco a tus stories en un par de minutos. Sin registrarte y sin que tu plata salga de tu celular.</p>
+      <nav class="toc js-up" aria-label="Pasos del tutorial">
+        {
+          toc.map((t) => (
+            <a href={`#${t.id}`}>
+              <span>{t.n}</span>
+              {t.title}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+
+    <div class="container timeline">
+      <div class="rail" aria-hidden="true"><div class="rail-fill js-rail"></div></div>
+
+      <!-- 1 -->
+      <section class="step" id="descargar" style="--c: var(--lime)">
+        <div class="step-dot" aria-hidden="true"><Icon name="file-pdf" /></div>
+        <div class="step-body">
+          <p class="step-n">Paso 01</p>
+          <h2>Descarga tu PDF de movimientos</h2>
+          <p class="text">Necesitas el reporte de <b>movimientos de cuenta</b> de Banco Pichincha en PDF. Así se consigue:</p>
+          <ol class="pdf-steps">
+            {
+              pdfSteps.map((s, i) => (
+                <li class="js-card">
+                  <span class="pdf-n">{i + 1}</span>
+                  <span class="pdf-icon">
+                    <Icon name={s.icon} />
+                  </span>
+                  <span set:html={s.text} />
+                </li>
+              ))
+            }
+          </ol>
+          <p class="note"><Icon name="warning-circle" /> Los nombres de los menús pueden cambiar según la versión de la app o de la Banca Web.</p>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="step" id="subir" style="--c: var(--pink)">
+        <div class="step-dot" aria-hidden="true"><Icon name="upload-simple" /></div>
+        <div class="step-body">
+          <p class="step-n">Paso 02</p>
+          <h2>Súbelo a la web</h2>
+          <p class="text">Toca <b>Iniciar</b>, arrastra el PDF o elígelo desde tus archivos. Lo leemos ahí mismo, en tu navegador.</p>
+          <div class="mock-drop js-card">
+            <span class="mock-file js-file"><Icon name="file-pdf" /> Movimientos.pdf</span>
+            <span class="mock-zone"><Icon name="upload-simple" /> Arrastra tu PDF aquí</span>
+          </div>
+          <ul class="chips">
+            <li><Icon name="shield-check" /> Nada se sube a internet</li>
+            <li><Icon name="lock-key" /> Si tiene contraseña, te la pedimos</li>
+            <li><Icon name="trash" /> Recargas y se borra todo</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="step" id="modo" style="--c: var(--purple)">
+        <div class="step-dot" aria-hidden="true"><Icon name="eye-slash" /></div>
+        <div class="step-body">
+          <p class="step-n">Paso 03</p>
+          <h2>Elige cuánto mostrar</h2>
+          <p class="text">Antes de empezar eliges un modo. Puedes cambiarlo cuando quieras con el botón <Icon name="eye-slash" /> del visor.</p>
+          <div class="modes">
+            <figure class="mode-card js-card">
+              <div class="frame mini-frame"><div class="stage" data-preview="full"></div></div>
+              <figcaption><b><Icon name="eye" /> Completo</b> Todo a la vista. Para verlo tú.</figcaption>
+            </figure>
+            <figure class="mode-card js-card">
+              <div class="frame mini-frame"><div class="stage" data-preview="censored"></div></div>
+              <figcaption><b><Icon name="eye-slash" /> Censurado</b> Los montos salen tachados.</figcaption>
+            </figure>
+            <figure class="mode-card js-card">
+              <div class="frame mini-frame"><div class="stage" data-preview="light"></div></div>
+              <figcaption><b><Icon name="share-network" /> Light</b> Sin dólares: perfecto para redes.</figcaption>
+            </figure>
+          </div>
+          <p class="text small">Extra: activa <b>“Ocultar nombres”</b> y las personas a las que transfieres salen solo con iniciales.</p>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="step" id="navegar" style="--c: var(--orange)">
+        <div class="step-dot" aria-hidden="true"><Icon name="hand-tap" /></div>
+        <div class="step-body">
+          <p class="step-n">Paso 04</p>
+          <h2>Mira tus historias</h2>
+          <p class="text">Funcionan como en TikTok o Instagram. Avanzan solas cada 7 segundos y además puedes:</p>
+          <div class="gestures">
+            {
+              gestures.map((g) => (
+                <div class="gesture js-card">
+                  <span class="g-icon">
+                    <Icon name={g.icon} />
+                  </span>
+                  <b>{g.title}</b>
+                  <span>{g.text}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="step" id="compartir" style="--c: var(--mint)">
+        <div class="step-dot" aria-hidden="true"><Icon name="share-network" /></div>
+        <div class="step-body">
+          <p class="step-n">Paso 05</p>
+          <h2>Descarga y comparte</h2>
+          <p class="text">Cada historia se guarda como imagen <b>PNG de 1080×1920</b>, el tamaño exacto de las stories.</p>
+          <div class="share-grid">
+            <div class="share js-card">
+              <span class="g-icon"><Icon name="download-simple" /></span>
+              <b>PNG</b>
+              <span>Descarga la historia que estás viendo.</span>
+            </div>
+            <div class="share js-card">
+              <span class="g-icon"><Icon name="cards" /></span>
+              <b>Todas</b>
+              <span>Descarga las 14 de una. Tu navegador puede pedir permiso para varias descargas.</span>
+            </div>
+            <div class="share js-card">
+              <span class="g-icon"><Icon name="instagram-logo" /></span>
+              <b>Instagram</b>
+              <span>Nueva historia → galería → elige la imagen.</span>
+            </div>
+            <div class="share js-card">
+              <span class="g-icon"><Icon name="tiktok-logo" /></span>
+              <b>TikTok</b>
+              <span>Crear → Subir → elige varias para un carrusel de fotos.</span>
+            </div>
+          </div>
+          <p class="note"><Icon name="warning-circle" /> Antes de publicar, revisa que no se vea nada que no quieras compartir.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="container faq">
+      <h2 class="js-up">Preguntas frecuentes</h2>
+      {
+        faqs.map((f) => (
+          <details class="js-card">
+            <summary>
+              {f.q}
+              <Icon name="caret-right" class="chev" />
+            </summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="container cta">
+      <h2 class="js-up">¿Ya tienes tu PDF?</h2>
+      <a href="/iniciar" class="btn btn-lg js-up">Iniciar mi wrapped <Icon name="arrow-right" /></a>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { buildStories, type PrivacyMode } from '../lib/stories';
+  import { buildTimeline, renderStory } from '../lib/player';
+  import { DEMO_STATS } from '../lib/demo';
+
+  gsap.registerPlugin(ScrollTrigger);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Static previews of the same story in each privacy mode.
+  document.querySelectorAll<HTMLElement>('[data-preview]').forEach((stage) => {
+    const mode = stage.dataset.preview as PrivacyMode;
+    const story = buildStories(DEMO_STATS, { mode, hideNames: false }).find((s) => s.id === 'gastaste')!;
+    const el = renderStory(story);
+    stage.append(el);
+    const tl = buildTimeline(el);
+    gsap.set(el, { autoAlpha: 1 });
+    if (reduce) tl.progress(1);
+    else
+      ScrollTrigger.create({
+        trigger: stage,
+        start: 'top 80%',
+        once: true,
+        onEnter: () => tl.play(),
+      });
+  });
+
+  if (!reduce) {
+    gsap.from('.js-up', { y: 40, autoAlpha: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' });
+
+    gsap.to('.js-rail', {
+      scaleY: 1,
+      ease: 'none',
+      scrollTrigger: { trigger: '.timeline', start: 'top 60%', end: 'bottom 60%', scrub: true },
+    });
+
+    gsap.utils.toArray<HTMLElement>('.step').forEach((step) => {
+      const dot = step.querySelector('.step-dot');
+      gsap.from(dot, {
+        scale: 0,
+        rotation: -90,
+        duration: 0.7,
+        ease: 'back.out(2)',
+        scrollTrigger: { trigger: step, start: 'top 70%' },
+      });
+      gsap.from(step.querySelectorAll('.step-n, h2, .text, .note, .chips li'), {
+        y: 30,
+        autoAlpha: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: step, start: 'top 70%' },
+      });
+    });
+
+    ScrollTrigger.batch('.js-card', {
+      start: 'top 88%',
+      once: true,
+      onEnter: (els) => gsap.from(els, { y: 50, autoAlpha: 0, rotation: (i) => (i % 2 ? 3 : -3), duration: 0.8, stagger: 0.08, ease: 'back.out(1.4)' }),
+    });
+
+    // The PDF "flying" into the drop zone.
+    gsap
+      .timeline({ repeat: -1, repeatDelay: 0.8, scrollTrigger: { trigger: '.mock-drop', start: 'top 85%', toggleActions: 'play pause resume pause' } })
+      .fromTo('.js-file', { x: -60, y: -50, rotation: -12, autoAlpha: 0 }, { x: 0, y: 0, rotation: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out' })
+      .to('.js-file', { scale: 0.85, autoAlpha: 0, duration: 0.4, delay: 0.6 })
+      .to('.mock-zone', { scale: 1.04, duration: 0.15, yoyo: true, repeat: 1 }, '<');
+  } else {
+    gsap.set('.js-rail', { scaleY: 1 });
+  }
+</script>
+
+<style>
+  .intro {
+    padding-top: 8rem;
+    padding-bottom: 3rem;
+  }
+  .eyebrow {
+    font-family: var(--display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin: 0 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  h1 {
+    font-size: clamp(2.8rem, 8vw, 6rem);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+  }
+  .hl {
+    background: var(--lime);
+    color: var(--ink);
+    padding: 0 0.15em;
+    border-radius: 0.12em;
+  }
+  .lead {
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    color: #d4d4d8;
+    max-width: 52ch;
+    margin: 1.4rem 0 2rem;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .toc a {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: border-color 0.2s;
+  }
+  .toc a:hover {
+    border-color: var(--lime);
+  }
+  .toc span {
+    font-family: var(--display);
+    color: var(--lime);
+    font-size: 0.8rem;
+  }
+
+  /* timeline */
+  .timeline {
+    position: relative;
+    padding-left: 4.5rem;
+  }
+  .rail {
+    position: absolute;
+    left: 1.6rem;
+    top: 1.5rem;
+    bottom: 3rem;
+    width: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .rail-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(var(--lime), var(--pink), var(--purple), var(--orange), var(--mint));
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  .step {
+    position: relative;
+    padding: 1rem 0 5rem;
+    scroll-margin-top: 6rem;
+  }
+  .step-dot {
+    position: absolute;
+    left: -4.5rem;
+    top: 0.6rem;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--c);
+    color: var(--ink);
+    font-size: 1.9rem;
+    transform: rotate(-6deg);
+    box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.12);
+  }
+  .step-n {
+    font-family: var(--display);
+    color: var(--c);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 0.5rem;
+  }
+  .step h2 {
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
+    letter-spacing: -0.04em;
+  }
+  .text {
+    color: #d4d4d8;
+    font-size: 1.1rem;
+    max-width: 60ch;
+    margin: 1rem 0 1.6rem;
+  }
+  .text :global(.ic),
+  .note :global(.ic),
+  figcaption :global(.ic) {
+    vertical-align: -0.15em;
+  }
+  .text.small {
+    font-size: 1rem;
+    margin-top: 1.4rem;
+  }
+  .note {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-top: 1.4rem;
+  }
+
+  .pdf-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .pdf-steps li {
+    position: relative;
+    display: grid;
+    gap: 0.8rem;
+    padding: 1.4rem;
+    border-radius: 22px;
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #d4d4d8;
+  }
+  .pdf-steps :global(b) {
+    color: #fff;
+  }
+  .pdf-n {
+    position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 2.2rem;
+    color: rgba(255, 255, 255, 0.08);
+  }
+  .pdf-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--c) 18%, transparent);
+    color: var(--c);
+    font-size: 1.7rem;
+  }
+
+  .mock-drop {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 11rem;
+    border-radius: 24px;
+    border: 3px dashed color-mix(in srgb, var(--c) 60%, transparent);
+    background: var(--ink-2);
+    overflow: hidden;
+    max-width: 560px;
+  }
+  .mock-zone {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-family: var(--display);
+    font-weight: 700;
+    color: #fff;
+  }
+  .mock-file {
+    position: absolute;
+    top: 1.2rem;
+    left: 1.2rem;
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+    background: var(--c);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .chips {
+    list-style: none;
+    padding: 0;
+    margin: 1.2rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .chips li {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.92rem;
+  }
+
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 220px));
+    gap: 1.2rem;
+  }
+  .mode-card {
+    margin: 0;
+  }
+  .mini-frame {
+    width: 100%;
+    border-radius: 18px;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8);
+  }
+  figcaption {
+    margin-top: 0.8rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  figcaption b {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    color: #fff;
+    font-family: var(--display);
+    margin-bottom: 0.2rem;
+  }
+
+  .gestures,
+  .share-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1rem;
+  }
+  .gesture,
+  .share {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding: 1.4rem;
+    border-radius: 22px;
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .gesture b,
+  .share b {
+    font-family: var(--display);
+    margin-top: 0.4rem;
+  }
+  .gesture span:last-child,
+  .share span:last-child {
+    color: #c4c4cc;
+    font-size: 0.95rem;
+  }
+  .g-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--c);
+    color: var(--ink);
+    font-size: 1.7rem;
+    transform: rotate(-6deg);
+  }
+
+  .faq {
+    max-width: 820px;
+    padding-top: 2rem;
+  }
+  .faq h2 {
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    margin-bottom: 1.6rem;
+  }
+  details {
+    border-radius: 18px;
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 0.8rem;
+  }
+  summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 1.4rem;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(.chev) {
+    color: var(--lime);
+    transition: transform 0.25s;
+  }
+  details[open] summary :global(.chev) {
+    transform: rotate(90deg);
+  }
+  details p {
+    margin: 0;
+    padding: 0 1.4rem 1.3rem;
+    color: #c4c4cc;
+  }
+
+  .cta {
+    text-align: center;
+    padding-top: 5rem;
+    display: grid;
+    justify-items: center;
+    gap: 1.6rem;
+  }
+  .cta h2 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    letter-spacing: -0.04em;
+  }
+  .btn-lg {
+    padding: 1.15rem 1.9rem;
+    font-size: 1.05rem;
+  }
+
+  @media (max-width: 760px) {
+    .timeline {
+      padding-left: 3.4rem;
+    }
+    .rail {
+      left: 1.1rem;
+    }
+    .step-dot {
+      left: -3.4rem;
+      width: 2.8rem;
+      height: 2.8rem;
+      font-size: 1.5rem;
+      border-radius: 12px;
+    }
+    .pdf-steps {
+      grid-template-columns: 1fr;
+    }
+    .modes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    figcaption {
+      font-size: 0.78rem;
+    }
+  }
+</style>
