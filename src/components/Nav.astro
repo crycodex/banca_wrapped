@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import Icon from './Icon.astro';
 ---
 
 <header class="nav">
@@ -8,6 +9,8 @@ import Logo from './Logo.astro';
     <nav aria-label="Principal">
       <a href="/tutorial" class="nav-link">Tutorial</a>
       <a href="/privacidad" class="nav-link">Privacidad</a>
+      <a href="https://github.com/crycodex/banca_wrapped" class="icon-link" target="_blank" rel="noopener" aria-label="Código en GitHub" title="Código en GitHub"><Icon name="github-logo" /></a>
+      <a href="https://www.instagram.com/cry.code/" class="icon-link" target="_blank" rel="noopener" aria-label="cry.code en Instagram" title="cry.code en Instagram"><Icon name="instagram-logo" /></a>
       <a href="/iniciar" class="btn btn-sm">Iniciar</a>
     </nav>
   </div>
@@ -33,7 +36,10 @@ import Logo from './Logo.astro';
   nav {
     display: flex;
     align-items: center;
-    gap: 1.4rem;
+    gap: 0.9rem;
+  }
+  .nav-link {
+    margin-right: 0.4rem;
   }
   .nav-link {
     text-decoration: none;
@@ -43,6 +49,23 @@ import Logo from './Logo.astro';
   }
   .nav-link:hover {
     opacity: 1;
+  }
+  .icon-link {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition:
+      background 0.2s,
+      transform 0.2s;
+  }
+  .icon-link:hover {
+    background: rgba(255, 255, 255, 0.14);
+    transform: translateY(-2px) rotate(-6deg);
   }
   .btn-sm {
     padding: 0.6rem 1.1rem;

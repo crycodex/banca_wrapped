@@ -17,7 +17,10 @@ import Logo from './Logo.astro';
       <a href="/terminos">Términos</a>
     </nav>
   </div>
-  <p class="container credit">created by <strong>cry.code</strong> · {new Date().getFullYear()}</p>
+  <p class="container credit">
+    <a href="https://www.instagram.com/cry.code/" target="_blank" rel="noopener">created by <strong>cry.code</strong></a> · {new Date().getFullYear()} ·
+    <a href="https://github.com/crycodex/banca_wrapped" target="_blank" rel="noopener">código abierto en GitHub</a>
+  </p>
 </footer>
 
 <style>
@@ -55,6 +58,12 @@ import Logo from './Logo.astro';
     margin-top: 2rem;
     color: var(--muted);
     font-size: 0.85rem;
+  }
+  .credit a {
+    text-decoration: none;
+  }
+  .credit a:hover {
+    color: #fff;
   }
   .credit strong {
     color: var(--lime);

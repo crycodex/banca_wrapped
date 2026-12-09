@@ -75,7 +75,7 @@ const frame = (inner: string, kind: Parameters<typeof decos>[0], badge: string) 
   ${decos(kind)}
   <div class="s-brand">wrapped mi bolsillo${badge}</div>
   <div class="s-content">${inner}</div>
-  <div class="s-mark">created by <b>cry.code</b></div>`;
+  <a class="s-mark" href="https://www.instagram.com/cry.code/" target="_blank" rel="noopener" aria-label="created by cry.code en Instagram">created by <b>cry.code</b></a>`;
 
 /** Fun comparisons in Ecuadorian street prices. */
 function conversion(total: number): string {

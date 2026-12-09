@@ -2,7 +2,14 @@ import { gsap } from 'gsap';
 import { int, money, pct } from './format';
 import type { Story } from './stories';
 
+export interface TimelineHooks {
+  pop?: () => void;
+  ching?: () => void;
+}
+
 export interface PlayerOptions {
+  /** Sound hooks; skipped while `quiet` is true */
+  sounds?: TimelineHooks & { transition?: () => void };
   /** Seconds per story */
   duration?: number;
   loop?: boolean;
@@ -44,7 +51,7 @@ function splitWords(el: HTMLElement) {
 }
 
 /** Builds the entry timeline of one story from its `a-*` classes. */
-export function buildTimeline(root: HTMLElement): gsap.core.Timeline {
+export function buildTimeline(root: HTMLElement, hooks: TimelineHooks = {}): gsap.core.Timeline {
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const nodes = root.querySelectorAll<HTMLElement>('.a-up, .a-pop, .a-split, .a-count, .a-bar, .a-barv');
   let t = 0.15;
@@ -55,6 +62,7 @@ export function buildTimeline(root: HTMLElement): gsap.core.Timeline {
       t += 0.12;
     } else if (c.contains('a-pop')) {
       tl.from(el, { scale: 0, rotation: -12, autoAlpha: 0, duration: 0.7, ease: 'back.out(2.2)' }, t);
+      if (hooks.pop) tl.call(hooks.pop, [], t + 0.05);
       t += 0.15;
     } else if (c.contains('a-split')) {
       splitWords(el);
@@ -74,7 +82,9 @@ export function buildTimeline(root: HTMLElement): gsap.core.Timeline {
       const render = () => {
         el.textContent = fmt === 'int' ? int(obj.v) : fmt === 'pct' ? pct(obj.v) : money(obj.v);
       };
-      tl.to(obj, { v: to, duration: 1.6, ease: 'power2.out', onUpdate: render }, Math.max(0.2, t - 0.3));
+      const at = Math.max(0.2, t - 0.3);
+      tl.to(obj, { v: to, duration: 1.6, ease: 'power2.out', onUpdate: render }, at);
+      if (hooks.ching && fmt === 'money') tl.call(hooks.ching, [], at + 1.25);
     }
   });
   return tl;
@@ -108,12 +118,14 @@ export function renderStory(story: Story): HTMLElement {
 export class StoryPlayer {
   index = -1;
   paused = false;
+  /** Mute sound hooks (used while exporting) */
+  quiet = false;
   readonly els: HTMLElement[];
   private tls: gsap.core.Timeline[];
   private decoTweens: gsap.core.Tween[] = [];
   private progressTween?: gsap.core.Tween;
   private fills: HTMLElement[] = [];
-  private opts: Required<Omit<PlayerOptions, 'onChange' | 'onEnd'>> & Pick<PlayerOptions, 'onChange' | 'onEnd'>;
+  private opts: Required<Omit<PlayerOptions, 'onChange' | 'onEnd' | 'sounds'>> & Pick<PlayerOptions, 'onChange' | 'onEnd' | 'sounds'>;
   private cleanup: (() => void)[] = [];
 
   constructor(
@@ -138,7 +150,9 @@ export class StoryPlayer {
       this.fills.push(fill);
       return el;
     });
-    this.tls = this.els.map((el) => buildTimeline(el));
+    const snd = this.opts.sounds;
+    const guard = (fn?: () => void) => (fn ? () => !this.quiet && fn() : undefined);
+    this.tls = this.els.map((el) => buildTimeline(el, { pop: guard(snd?.pop), ching: guard(snd?.ching) }));
     if (this.opts.interactive) this.bindInput();
   }
 
@@ -197,6 +211,7 @@ export class StoryPlayer {
     }
     const prev = this.index;
     this.index = i;
+    if (!this.quiet && prev !== i) this.opts.sounds?.transition?.();
     const reduce = reduceMotion();
 
     this.fills.forEach((f, k) => gsap.set(f, { scaleX: k < i ? 1 : 0 }));
@@ -215,7 +230,12 @@ export class StoryPlayer {
     else gsap.fromTo(el, { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'power3.out', delay: prev >= 0 ? 0.12 : 0 });
 
     const tl = this.tls[i];
-    if (reduce) tl.progress(1).pause();
+    if (reduce) {
+      const q = this.quiet;
+      this.quiet = true;
+      tl.progress(1).pause();
+      this.quiet = q;
+    }
     else tl.restart(true);
     if (!reduce) this.decoTweens = floatDecos(el);
 
@@ -260,7 +280,10 @@ export class StoryPlayer {
 
   /** Jump current story to its final frame (for screenshots). */
   settle() {
+    const q = this.quiet;
+    this.quiet = true;
     this.tls[this.index]?.progress(1).pause();
+    this.quiet = q;
     gsap.set(this.els[this.index], { autoAlpha: 1, scale: 1 });
     this.decoTweens.forEach((t) => t.pause());
   }

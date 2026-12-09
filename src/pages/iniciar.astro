@@ -77,6 +77,7 @@ import Icon from '../components/Icon.astro';
 
         <div class="controls">
           <button class="ctl" id="pause" aria-label="Pausar"><Icon name="pause" /></button>
+          <button class="ctl" id="sound" aria-label="Silenciar"><Icon name="speaker-high" /></button>
           <button class="ctl" id="privacy" aria-label="Privacidad"><Icon name="eye-slash" /><span class="ctl-label" id="privacy-label">Completo</span></button>
           <button class="ctl ctl-main" id="dl-one"><Icon name="download-simple" /> PNG</button>
           <button class="ctl" id="dl-all" aria-label="Descargar todas"><Icon name="cards" /><span class="ctl-label">Todas</span></button>
@@ -112,6 +113,11 @@ import Icon from '../components/Icon.astro';
           <span class="switch-ui" aria-hidden="true"></span>
           <span>Ocultar nombres de personas <small>(se muestran iniciales)</small></span>
         </label>
+        <label class="switch switch-sound">
+          <input type="checkbox" name="sound" checked />
+          <span class="switch-ui" aria-hidden="true"></span>
+          <span>Música y efectos de sonido <small>(hechos en tu navegador)</small></span>
+        </label>
         <button class="btn btn-block" type="submit" id="mode-submit">Ver mi wrapped <Icon name="arrow-right" /></button>
       </form>
     </dialog>
@@ -130,6 +136,7 @@ import Icon from '../components/Icon.astro';
   import { StoryPlayer } from '../lib/player';
   import { download, storyFilename, storyToPng } from '../lib/export';
   import { icon } from '../lib/icons';
+  import { sound } from '../lib/audio';
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const app = document.querySelector<HTMLElement>('.app')!;
@@ -243,6 +250,8 @@ import Icon from '../components/Icon.astro';
     updatePause();
     (modeForm.elements.namedItem('mode') as RadioNodeList).value = options.mode;
     (modeForm.elements.namedItem('hideNames') as HTMLInputElement).checked = options.hideNames;
+    (modeForm.elements.namedItem('sound') as HTMLInputElement).checked = sound.enabled;
+    sound.duck(true);
     $('mode-submit').innerHTML = `${first ? 'Ver mi wrapped' : 'Aplicar'} ${icon('arrow-right')}`;
     dialog.dataset.first = first ? '1' : '';
     dialog.showModal();
@@ -253,12 +262,18 @@ import Icon from '../components/Icon.astro';
   modeForm.addEventListener('submit', () => {
     const data = new FormData(modeForm);
     options = { mode: (data.get('mode') as PrivacyMode) ?? 'full', hideNames: data.get('hideNames') === 'on' };
+    sound.unlock();
+    sound.setEnabled(data.get('sound') === 'on');
+    sound.duck(false);
+    sound.tap();
+    updateSound();
     $('privacy-label').textContent = MODE_LABEL[options.mode];
     startWrapped(player?.index ?? 0);
   });
 
   // Closing with Esc keeps the current state (or starts with defaults the first time).
   dialog.addEventListener('cancel', () => {
+    sound.duck(false);
     if (dialog.dataset.first) startWrapped(0);
     else {
       player?.resume();
@@ -274,11 +289,13 @@ import Icon from '../components/Icon.astro';
     const stories = buildStories(stats, options);
     player = new StoryPlayer($('stage'), bars, stories, {
       duration: 7,
+      sounds: { transition: () => sound.whoosh(), pop: () => sound.pop(), ching: () => sound.ching() },
       onChange: (_, s) => {
         bars.style.color = s.theme.fg;
         app.style.setProperty('--story-bg', s.theme.bg);
       },
       onEnd: () => {
+        sound.tada();
         player?.pause();
         updatePause();
         showToast('¡Eso fue todo! Descarga tus historias y compártelas.', 3000);
@@ -301,6 +318,7 @@ import Icon from '../components/Icon.astro';
   }
 
   $('coach-ok').addEventListener('click', () => {
+    sound.tap();
     const coach = $('coach');
     gsap.to(coach, {
       autoAlpha: 0,
@@ -320,6 +338,14 @@ import Icon from '../components/Icon.astro';
     const paused = player?.paused ?? false;
     b.innerHTML = icon(paused ? 'play' : 'pause');
     b.setAttribute('aria-label', paused ? 'Reanudar' : 'Pausar');
+    sound.duck(paused);
+  }
+
+  function updateSound() {
+    const b = $('sound');
+    b.innerHTML = icon(sound.enabled ? 'speaker-high' : 'speaker-slash');
+    b.setAttribute('aria-label', sound.enabled ? 'Silenciar' : 'Activar sonido');
+    b.classList.toggle('is-off', !sound.enabled);
   }
 
   const filename = (i: number, id: string) => storyFilename(i, options.mode === 'full' ? id : `${options.mode}-${id}`);
@@ -329,6 +355,7 @@ import Icon from '../components/Icon.astro';
     const wasPaused = player.paused;
     player.pause();
     player.settle();
+    sound.shutter();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const url = await storyToPng(player.current());
     download(url, filename(player.index, player.stories[player.index].id));
@@ -372,6 +399,12 @@ import Icon from '../components/Icon.astro';
     updatePause();
   });
   $('privacy').addEventListener('click', () => openModeDialog(false));
+  $('sound').addEventListener('click', () => {
+    sound.unlock();
+    sound.setEnabled(!sound.enabled);
+    sound.tap();
+    updateSound();
+  });
   $('dl-one').addEventListener('click', async (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
@@ -391,6 +424,8 @@ import Icon from '../components/Icon.astro';
     btn.disabled = true;
     const start = player.index;
     player.pause();
+    player.quiet = true;
+    sound.shutter();
     try {
       for (let i = 0; i < player.stories.length; i++) {
         showToast(`Generando ${i + 1}/${player.stories.length}…`, 60000);
@@ -408,6 +443,8 @@ import Icon from '../components/Icon.astro';
       showToast('Algo falló al generar las imágenes');
     } finally {
       player.go(start, { instant: true });
+      player.quiet = false;
+      sound.tada();
       player.pause();
       player.settle();
       updatePause();
@@ -419,15 +456,19 @@ import Icon from '../components/Icon.astro';
     player = null;
     buffer = null;
     stats = null;
+    sound.stopMusic();
     fileInput.value = '';
     pwForm.hidden = true;
     setState('upload');
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && player && !player.paused) {
-      player.pause();
-      updatePause();
-    }
+    if (document.hidden) {
+      sound.stopMusic();
+      if (player && !player.paused) {
+        player.pause();
+        updatePause();
+      }
+    } else if (player) sound.startMusic();
   });
 </script>
 
@@ -714,6 +755,12 @@ import Icon from '../components/Icon.astro';
   .ctl:disabled {
     opacity: 0.5;
     pointer-events: none;
+  }
+  .ctl.is-off {
+    color: var(--muted);
+  }
+  .switch-sound {
+    margin-top: -0.6rem;
   }
   .ctl-main {
     background: var(--lime);

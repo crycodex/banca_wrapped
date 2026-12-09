@@ -80,6 +80,10 @@ import bookOpen from '@phosphor-icons/core/assets/duotone/book-open-duotone.svg?
 import globeHemisphereWest from '@phosphor-icons/core/assets/duotone/globe-hemisphere-west-duotone.svg?raw';
 import handGrabbing from '@phosphor-icons/core/assets/duotone/hand-grabbing-duotone.svg?raw';
 import cards from '@phosphor-icons/core/assets/duotone/cards-duotone.svg?raw';
+import speakerHigh from '@phosphor-icons/core/assets/duotone/speaker-high-duotone.svg?raw';
+import speakerSlash from '@phosphor-icons/core/assets/duotone/speaker-slash-duotone.svg?raw';
+import musicNotes from '@phosphor-icons/core/assets/duotone/music-notes-duotone.svg?raw';
+import githubLogo from '@phosphor-icons/core/assets/duotone/github-logo-duotone.svg?raw';
 
 const ICONS = {
   'wallet': wallet,
@@ -162,6 +166,10 @@ const ICONS = {
   'globe-hemisphere-west': globeHemisphereWest,
   'hand-grabbing': handGrabbing,
   'cards': cards,
+  'speaker-high': speakerHigh,
+  'speaker-slash': speakerSlash,
+  'music-notes': musicNotes,
+  'github-logo': githubLogo,
 } as const;
 
 export type IconName = keyof typeof ICONS;

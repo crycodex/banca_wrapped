@@ -41,6 +41,13 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
 <Layout>
   <Nav />
 
+  <div class="orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
+  </div>
+
   <main>
     <!-- HERO -->
     <section class="hero">
@@ -58,9 +65,9 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
           </p>
           <div class="cta-row js-hero-up">
             <a href="/iniciar" class="btn btn-lg">Iniciar mi wrapped →</a>
-            <a href="/tutorial" class="btn btn-ghost"><Icon name="book-open" /> Ver tutorial</a>
+            <a href="/tutorial" class="btn btn-ghost glass"><Icon name="book-open" /> Ver tutorial</a>
           </div>
-          <p class="trust js-hero-up"><Icon name="shield-check" /> Tu PDF nunca sale de tu navegador · No guardamos nada</p>
+          <p class="trust glass js-hero-up"><Icon name="shield-check" /> Tu PDF nunca sale de tu navegador · No guardamos nada</p>
         </div>
 
         <div class="hero-phone">
@@ -68,7 +75,16 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
           <div class="sticker s2" aria-hidden="true"><Icon name="bug" /></div>
           <div class="sticker s3" aria-hidden="true"><Icon name="hamburger" /></div>
           <div class="sticker s4" aria-hidden="true">$</div>
+          <div class="float-card glass fc-1" aria-hidden="true">
+            <span class="fc-icon" style="--c: var(--orange)"><Icon name="hand-pointing" /></span>
+            <span><small>Persona favorita</small><b>23 transferencias</b></span>
+          </div>
+          <div class="float-card glass fc-2" aria-hidden="true">
+            <span class="fc-icon" style="--c: var(--purple)"><Icon name="alarm" /></span>
+            <span><small>Hora peligrosa</small><b>8 PM</b></span>
+          </div>
           <div class="phone js-phone">
+            <div class="phone-sheen" aria-hidden="true"></div>
             <div class="phone-notch"></div>
             <div class="frame phone-frame" id="demo-frame" aria-label="Vista previa con datos de ejemplo">
               <div class="bars" id="demo-bars"></div>
@@ -102,7 +118,7 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
         <div class="steps">
           {
             steps.map((s) => (
-              <article class="step js-card" style={`--c:${s.color}`}>
+              <article class="step glass js-card" style={`--c:${s.color}`}>
                 <span class="step-n">{s.n}</span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
@@ -121,7 +137,7 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
         <div class="features">
           {
             features.map((f) => (
-              <article class="feature js-card" style={`--bg:${f.bg}`}>
+              <article class="feature glass js-card" style={`--bg:${f.bg}`}>
                 <span class="feature-icon"><Icon name={f.icon} /></span>
                 <h3>{f.title}</h3>
                 <p>{f.text}</p>
@@ -135,7 +151,7 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
     <!-- PRIVACY -->
     <section class="section">
       <div class="container">
-        <div class="privacy js-reveal">
+        <div class="privacy glass js-reveal">
           <div class="lock" aria-hidden="true"><Icon name="shield-check" /></div>
           <div>
             <h2>Tus datos son tuyos. Punto.</h2>
@@ -154,7 +170,7 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
 
     <!-- FINAL CTA -->
     <section class="section final">
-      <div class="container final-inner">
+      <div class="container final-inner glass">
         <h2 class="final-title js-reveal">¿List@ para la verdad?</h2>
         <p class="lead js-reveal">Por ahora funciona con el reporte de movimientos de <b>Banco Pichincha</b>. Más bancos pronto.</p>
         <a href="/iniciar" class="btn btn-lg js-reveal">Iniciar mi wrapped →</a>
@@ -209,6 +225,27 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
       gsap.to(phone, { rotationY: x * 14, rotationX: -y * 10, duration: 0.8, ease: 'power2.out' });
     });
 
+    // Glass: light follows the cursor
+    document.querySelectorAll<HTMLElement>('.glass').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        el.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+
+    // Orbs drift + parallax on scroll
+    gsap.utils.toArray<HTMLElement>('.orb').forEach((orb, i) => {
+      gsap.to(orb, { x: i % 2 ? 80 : -80, y: i % 2 ? -60 : 60, scale: 1.15, duration: 9 + i * 2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      gsap.to(orb, { yPercent: (i + 1) * 30, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 1 } });
+    });
+
+    // Floating glass cards
+    gsap.from('.float-card', { scale: 0.6, autoAlpha: 0, y: 30, duration: 0.9, stagger: 0.15, delay: 1, ease: 'back.out(2)' });
+    gsap.utils.toArray<HTMLElement>('.float-card').forEach((c, i) => {
+      gsap.to(c, { y: i ? 12 : -12, duration: 3 + i, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.8 });
+    });
+
     // Marquee
     const track = document.querySelector<HTMLElement>('.js-marquee')!;
     const loop = gsap.to(track, { xPercent: -33.333, duration: 22, ease: 'none', repeat: -1 });
@@ -237,9 +274,37 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
     padding: 7rem 0 3rem;
     position: relative;
     overflow: hidden;
-    background:
-      radial-gradient(60rem 30rem at 85% 20%, rgba(123, 92, 255, 0.28), transparent 60%),
-      radial-gradient(40rem 25rem at 10% 90%, rgba(198, 244, 50, 0.14), transparent 60%);
+  }
+  .orb-1 {
+    width: 34rem;
+    height: 34rem;
+    background: var(--purple);
+    top: -8rem;
+    right: -6rem;
+  }
+  .orb-2 {
+    width: 26rem;
+    height: 26rem;
+    background: var(--lime);
+    bottom: -8rem;
+    left: -8rem;
+    opacity: 0.28;
+  }
+  .orb-3 {
+    width: 22rem;
+    height: 22rem;
+    background: var(--pink);
+    top: 45%;
+    left: 40%;
+    opacity: 0.35;
+  }
+  .orb-4 {
+    width: 18rem;
+    height: 18rem;
+    background: var(--blue);
+    top: 20%;
+    left: -6rem;
+    opacity: 0.4;
   }
   .hero-grid {
     display: grid;
@@ -307,9 +372,64 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
     vertical-align: -0.15em;
   }
   .trust {
-    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #d4d4d8;
     font-size: 0.9rem;
     margin-top: 1.4rem;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+  }
+  .btn-ghost.glass {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .float-card {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 1rem 0.7rem 0.7rem;
+    border-radius: 18px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .float-card small {
+    display: block;
+    color: #c4c4cc;
+    font-size: 0.72rem;
+  }
+  .float-card b {
+    font-family: var(--display);
+    font-size: 0.95rem;
+  }
+  .fc-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--c);
+    color: var(--ink);
+    font-size: 1.4rem;
+  }
+  .fc-1 {
+    bottom: 9%;
+    left: -16%;
+  }
+  .fc-2 {
+    top: 30%;
+    right: -12%;
+  }
+  .phone-sheen {
+    position: absolute;
+    inset: 12px;
+    border-radius: 36px;
+    z-index: 9;
+    pointer-events: none;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 22%, transparent 38%);
+    mix-blend-mode: screen;
   }
 
   .hero-phone {
@@ -385,8 +505,8 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
     background: var(--yellow);
   }
   .s3 {
-    top: 20%;
-    right: 0;
+    top: 9%;
+    right: 2%;
     background: var(--orange);
   }
   .s4 {
@@ -447,23 +567,22 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
     gap: 1.25rem;
   }
   .step {
-    position: relative;
     padding: 2rem;
     border-radius: 28px;
-    background: var(--ink-2);
-    border: 1px solid rgba(255, 255, 255, 0.07);
     overflow: hidden;
   }
   .step::after {
     content: '';
     position: absolute;
-    width: 160px;
-    height: 160px;
+    width: 180px;
+    height: 180px;
     border-radius: 50%;
     background: var(--c);
-    top: -70px;
-    right: -60px;
-    opacity: 0.9;
+    top: -80px;
+    right: -70px;
+    opacity: 0.55;
+    filter: blur(28px);
+    z-index: -2;
   }
   .step-n {
     font-family: var(--display);
@@ -489,8 +608,9 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
   .feature {
     padding: 2rem;
     border-radius: 28px;
-    background: var(--bg);
-    color: var(--ink);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--bg) 26%, transparent), rgba(255, 255, 255, 0.03) 70%);
+    border-color: color-mix(in srgb, var(--bg) 45%, transparent);
+    color: #fff;
     min-height: 240px;
     display: flex;
     flex-direction: column;
@@ -505,11 +625,11 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
     border-radius: 18px;
     display: grid;
     place-items: center;
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--bg);
+    color: var(--ink);
     font-size: 2.3rem;
     transform: rotate(-6deg);
-    box-shadow: 5px 5px 0 rgba(13, 13, 18, 0.25);
+    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
   }
   .feature h3 {
     font-size: 1.35rem;
@@ -517,7 +637,7 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
   }
   .feature p {
     margin: 0;
-    font-weight: 500;
+    color: #d4d4d8;
   }
 
   .privacy {
@@ -526,8 +646,6 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
     gap: 2.5rem;
     padding: clamp(2rem, 5vw, 3.5rem);
     border-radius: 36px;
-    background: linear-gradient(135deg, #1b1b26, #12121a);
-    border: 1px solid rgba(255, 255, 255, 0.08);
   }
   .lock {
     font-size: 5.5rem;
@@ -556,6 +674,8 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
     text-align: center;
     display: grid;
     justify-items: center;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
+    border-radius: 40px;
   }
   .final-title {
     font-size: clamp(2.6rem, 8vw, 6rem);
@@ -563,6 +683,12 @@ const features: { icon: IconName; title: string; text: string; bg: string }[] = 
   }
 
   @media (max-width: 900px) {
+    .fc-1 {
+      left: -2%;
+    }
+    .fc-2 {
+      right: -2%;
+    }
     .hero-grid {
       grid-template-columns: 1fr;
     }
